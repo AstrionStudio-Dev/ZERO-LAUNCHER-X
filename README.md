@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/readme-banner.svg" alt="CS Launcher X — Minecraft: Java Edition on Android, by Craft Studio Team" width="100%">
+  <img src="docs/assets/readme-banner.svg" alt="ZERO Launcher — Minecraft: Java Edition on Android" width="100%">
   <br>
   <strong>Your Minecraft instances, friends and worlds — together on Android.</strong>
   <br><br>
@@ -11,7 +11,7 @@
 
 <br>
 
-CS Launcher X is a Minecraft: Java Edition launcher built for phones. It brings instance management, touch controls, content and multiplayer tools into one landscape interface.
+ZERO Launcher is a Minecraft: Java Edition launcher built for phones. It brings instance management, touch controls, content and multiplayer tools into one landscape interface.
 
 > **Version 1.0** · Android 8.0 or later · ARM64 device
 
@@ -72,7 +72,7 @@ World hosting depends on the relay, network and account configuration. The curre
 ## Getting started
 
 1. Download the APK from [GitHub Releases](https://github.com/craftstudioteam/CS-LAUNCHER-X/releases).
-2. Install and open CS Launcher X.
+2. Install and open ZERO Launcher.
 3. Add a Minecraft account, create an instance and choose a version.
 4. Install the instance and select **Play**. To use CS Friends, create or sign in to a CS account as well.
 

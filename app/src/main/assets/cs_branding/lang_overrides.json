@@ -1,8 +1,8 @@
 {
- "menu.loadingLevel": "Craft Studio · Loading world",
- "menu.generatingLevel": "Craft Studio · Generating world",
- "menu.preparingSpawn": "Craft Studio · Preparing spawn area: %s%%",
- "menu.generatingTerrain": "Craft Studio · Building terrain",
+ "menu.loadingLevel": "ZERO Launcher · Loading world",
+ "menu.generatingLevel": "ZERO Launcher · Generating world",
+ "menu.preparingSpawn": "ZERO Launcher · Preparing spawn area: %s%%",
+ "menu.generatingTerrain": "ZERO Launcher · Building terrain",
  "menu.loadingForcedChunks": "Craft Studio · Loading forced chunks for %s",
  "menu.savingLevel": "Craft Studio · Saving world",
  "menu.savingChunks": "Craft Studio · Saving chunks",

@@ -371,7 +371,7 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
     }
 
     /**
-     * Floating CS Launcher X button: the launcher's own logo in a soft dark circle with a thin glass rim.
+     * Floating ZERO Launcher button: the launcher's own logo in a soft dark circle with a thin glass rim.
      * A normal tap opens the menu; the same touch can drag it anywhere on screen without holding first.
      * The dropped position is remembered across game launches.
      */
@@ -413,7 +413,7 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
         } else {
             // Defensive fallback if the drawable cannot be decoded.
             menuFallbackPaint.color = 0xFFF0F2F8.toInt(); menuFallbackPaint.alpha = 255; menuFallbackPaint.textSize = 15f * density
-            c.drawText("CS", cx, cy - (menuFallbackPaint.descent() + menuFallbackPaint.ascent()) / 2f, menuFallbackPaint)
+            c.drawText("Z", cx, cy - (menuFallbackPaint.descent() + menuFallbackPaint.ascent()) / 2f, menuFallbackPaint)
         }
 
         // Thin rim: white glass at rest, warm accent while interacting.

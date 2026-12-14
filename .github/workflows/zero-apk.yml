@@ -29,7 +29,8 @@ jobs:
         run: |
           test -s app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging app/build/outputs/apk/debug/app-debug.apk | tee /tmp/badging.txt
-          grep -q "application-label:'ZERO Launcher'" /tmp/badging.txt
+          grep -q "package: name='com.zerolauncher.x'" /tmp/badging.txt
+          grep -q "application-label:'ZERO Launcher X'" /tmp/badging.txt
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:

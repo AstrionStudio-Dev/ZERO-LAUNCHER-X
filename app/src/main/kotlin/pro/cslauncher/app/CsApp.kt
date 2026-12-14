@@ -26,6 +26,7 @@ import pro.cslauncher.core.settings.SettingsStore
 import pro.cslauncher.core.util.CsLog
 import pro.cslauncher.core.util.LogLevel
 import java.io.File
+import com.zerolauncher.x.R
 
 class CsApp : Application() {
     override fun onCreate() {

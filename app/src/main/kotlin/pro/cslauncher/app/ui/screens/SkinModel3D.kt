@@ -23,7 +23,7 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.isActive
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.ui.theme.LocalReduceMotion
 import kotlin.math.PI
 import kotlin.math.cos

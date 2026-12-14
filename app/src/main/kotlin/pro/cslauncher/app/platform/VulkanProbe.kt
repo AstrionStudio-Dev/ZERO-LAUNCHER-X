@@ -1,7 +1,7 @@
 package pro.cslauncher.app.platform
 
 import android.os.Build
-import pro.cslauncher.app.BuildConfig
+import com.zerolauncher.x.BuildConfig
 import pro.cslauncher.app.Services
 import pro.cslauncher.core.renderer.VulkanContext
 import pro.cslauncher.core.renderer.VulkanReport

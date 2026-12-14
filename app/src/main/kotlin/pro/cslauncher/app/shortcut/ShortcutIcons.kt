@@ -1,6 +1,6 @@
 package pro.cslauncher.app.shortcut
 
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 
 /**
  * The launcher's icon set for shortcuts, tiles, widgets and notification buttons.

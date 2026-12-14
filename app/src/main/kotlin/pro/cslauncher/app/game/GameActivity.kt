@@ -32,7 +32,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import pro.cslauncher.app.BuildConfig
+import com.zerolauncher.x.BuildConfig
 import pro.cslauncher.app.Services
 import pro.cslauncher.app.ui.SystemBars
 import pro.cslauncher.app.record.RecorderService

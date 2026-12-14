@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.ui.theme.*
 
 /** Floating logo sizes offered inside both in-game menus (dp). */

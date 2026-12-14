@@ -99,7 +99,7 @@ class TouchOverlayView(ctx: Context, val engine: TouchEngine, private val cursor
     /** A slightly larger invisible target so the logo is easy to grab in the middle of a game. */
     private val handleTouchPad = 10f * density
     private val menuLogo by lazy {
-        runCatching { BitmapFactory.decodeResource(context.resources, pro.cslauncher.app.R.drawable.cs_logo) }.getOrNull()
+        runCatching { BitmapFactory.decodeResource(context.resources, com.zerolauncher.x.R.drawable.zero_logo) }.getOrNull()
     }
     private val logoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true; isDither = true }
     private val logoSrc = android.graphics.Rect()

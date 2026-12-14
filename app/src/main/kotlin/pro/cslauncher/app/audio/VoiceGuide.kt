@@ -7,7 +7,7 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.SystemClock
 import android.util.Log
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.Services
 import pro.cslauncher.core.settings.VoiceGuideMode
 

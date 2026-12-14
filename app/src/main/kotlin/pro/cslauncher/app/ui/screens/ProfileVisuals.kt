@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.ui.isOptiFine
 import pro.cslauncher.app.ui.media.ProfileImage
 import pro.cslauncher.app.ui.theme.ArtIcon

@@ -221,7 +221,7 @@ fun DefaultBackdrop(modifier: Modifier = Modifier) {
     }
     SubcomposeAsyncImage(
         model = ImageRequest.Builder(ctx)
-            .data(pro.cslauncher.app.R.drawable.default_background)
+            .data(com.zerolauncher.x.R.drawable.default_background)
             .crossfade(!reduce)
             .build(),
         imageLoader = imageLoader,

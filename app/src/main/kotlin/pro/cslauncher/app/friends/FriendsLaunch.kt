@@ -6,7 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.Services
 import pro.cslauncher.core.friends.FriendsStore
 import pro.cslauncher.core.friends.HostSettings

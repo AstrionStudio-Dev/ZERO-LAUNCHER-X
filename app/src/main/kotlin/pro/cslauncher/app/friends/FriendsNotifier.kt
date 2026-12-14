@@ -11,7 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.Services
 import pro.cslauncher.app.ui.MainActivity
 import pro.cslauncher.core.friends.FriendNote

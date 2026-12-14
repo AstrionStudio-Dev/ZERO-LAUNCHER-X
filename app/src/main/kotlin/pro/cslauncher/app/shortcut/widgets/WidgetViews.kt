@@ -9,7 +9,7 @@ import android.graphics.Paint
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.Services
 import pro.cslauncher.app.shortcut.ShortcutHost
 import pro.cslauncher.app.shortcut.ShortcutIntents

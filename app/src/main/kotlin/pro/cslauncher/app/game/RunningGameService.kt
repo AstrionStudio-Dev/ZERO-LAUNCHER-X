@@ -15,7 +15,7 @@ import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.core.util.CsLog
 
 /**

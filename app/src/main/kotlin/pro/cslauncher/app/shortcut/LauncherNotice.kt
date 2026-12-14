@@ -9,7 +9,7 @@ import android.os.Build
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.Services
 import pro.cslauncher.core.shortcuts.ShortcutId
 import pro.cslauncher.core.shortcuts.ShortcutLinks

@@ -44,7 +44,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.craftstudio.cslauncher.engine.horizon.HorizonNative
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.Services
 import pro.cslauncher.app.discord.DiscordPresence
 import pro.cslauncher.app.ui.SystemBars

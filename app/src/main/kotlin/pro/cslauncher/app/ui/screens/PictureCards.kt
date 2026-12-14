@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.ui.theme.LocalPalette
 import pro.cslauncher.app.ui.theme.LocalReduceMotion
 import pro.cslauncher.app.ui.theme.pressable

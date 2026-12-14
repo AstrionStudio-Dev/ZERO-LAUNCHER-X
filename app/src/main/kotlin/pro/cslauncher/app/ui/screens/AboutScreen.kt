@@ -119,7 +119,7 @@ fun AboutScreen(vm: LauncherViewModel, onBack: () -> Unit) {
                             IconChip("bolt", Tint.MINT, 54.dp); Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f)) {
                                 Text("CRAFT STUDIO", color = p.accent, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 1.5.sp)
-                                Text("CS Launcher X", color = p.text, fontWeight = FontWeight.Black, fontSize = 22.sp)
+                                Text("ZERO Launcher X", color = p.text, fontWeight = FontWeight.Black, fontSize = 22.sp)
                                 Text("Your worlds. Your way.", color = p.textSecondary, fontSize = 11.sp)
                             }
                         }

@@ -2,7 +2,7 @@ package pro.cslauncher.app.controls
 
 import android.content.Context
 import kotlinx.serialization.json.*
-import pro.cslauncher.app.BuildConfig
+import com.zerolauncher.x.BuildConfig
 import pro.cslauncher.app.Services
 import pro.cslauncher.core.controls.ControlLayoutStore
 import pro.cslauncher.core.net.HttpTransport

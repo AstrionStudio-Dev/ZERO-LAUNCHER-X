@@ -16,8 +16,8 @@ import android.provider.DocumentsContract.Document
 import android.provider.DocumentsContract.Root
 import android.provider.DocumentsProvider
 import android.webkit.MimeTypeMap
-import pro.cslauncher.app.BuildConfig
-import pro.cslauncher.app.R
+import com.zerolauncher.x.BuildConfig
+import com.zerolauncher.x.R
 import java.io.File
 import java.io.FileNotFoundException
 

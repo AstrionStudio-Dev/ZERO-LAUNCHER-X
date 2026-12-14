@@ -1,6 +1,6 @@
 package pro.cslauncher.app.content
 
-import pro.cslauncher.app.BuildConfig
+import com.zerolauncher.x.BuildConfig
 import pro.cslauncher.app.Services
 
 /** The CurseForge API key to use: the player's own key (Settings › Network) if saved, otherwise the built-in key. */

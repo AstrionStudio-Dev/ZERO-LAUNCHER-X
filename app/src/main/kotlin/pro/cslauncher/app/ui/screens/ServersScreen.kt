@@ -37,7 +37,7 @@ import pro.cslauncher.app.Services
 import pro.cslauncher.core.presence.ServerPing
 import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.asImageBitmap
-import pro.cslauncher.app.R
+import com.zerolauncher.x.R
 import pro.cslauncher.app.ui.LauncherViewModel
 import pro.cslauncher.app.ui.theme.*
 import pro.cslauncher.core.servers.DirectoryServer

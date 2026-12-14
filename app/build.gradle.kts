@@ -35,12 +35,12 @@ val copyHostAgent = tasks.register<CopyHostAgent>("copyHostAgent") {
 
 android {
     if (withPaparazzi) sourceSets["test"].java.srcDir("src/screenshotTest/kotlin")
-    namespace = "pro.cslauncher.app"
+    namespace = "com.zerolauncher.x"
     compileSdk = 34
     ndkVersion = "26.3.11579264"
 
     defaultConfig {
-        applicationId = "pro.cslauncher.x"
+        applicationId = "com.zerolauncher.x"
         minSdk = 26
         targetSdk = 34
         // Every CI build gets a higher versionCode (installs as an update); local builds use the commit count.

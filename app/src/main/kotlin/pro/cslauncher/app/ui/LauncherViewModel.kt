@@ -9,7 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import pro.cslauncher.app.BuildConfig
+import com.zerolauncher.x.BuildConfig
 import pro.cslauncher.app.Services
 import pro.cslauncher.app.game.GameActivity
 import pro.cslauncher.app.install.InstallJob
@@ -1042,11 +1042,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val values = android.content.ContentValues().apply {
                     put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
                     put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/png")
-                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/CS Launcher X")
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/ZERO Launcher X")
                 }
                 val uri = app.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error("Could not create the file")
                 app.contentResolver.openOutputStream(uri)?.use { it.write(png) } ?: error("Could not write the file")
-                "Saved to Downloads/CS Launcher X/$name"
+                "Saved to Downloads/ZERO Launcher X/$name"
             } else {
                 val dir = File(app.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: app.filesDir, "skins").apply { mkdirs() }
                 File(dir, name).writeBytes(png)

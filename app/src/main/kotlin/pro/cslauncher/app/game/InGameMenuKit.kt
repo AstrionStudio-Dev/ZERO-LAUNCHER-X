@@ -39,8 +39,8 @@ internal fun CsMenuLogo(size: Dp = 36.dp, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painterResource(R.drawable.ic_launcher_zero),
-            contentDescription = "ZERO Launcher",
+            painterResource(R.drawable.zero_logo),
+            contentDescription = "ZERO Launcher X",
             modifier = Modifier.fillMaxSize().clip(CircleShape),
         )
     }

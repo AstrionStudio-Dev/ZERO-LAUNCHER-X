@@ -1,6 +1,5 @@
 package pro.cslauncher.app.ui
 
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
@@ -14,28 +13,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import pro.cslauncher.app.ui.media.LauncherVideo
 import pro.cslauncher.app.ui.theme.pressable
 import com.zerolauncher.x.R
 
 /** User-supplied opening film, replacing the old rings/chime loading animation. */
 @Composable
 fun IntroSplash(reduceMotion: Boolean, onReveal: (Float) -> Unit, onFinished: () -> Unit) {
-    val context = LocalContext.current
     var ended by remember { mutableStateOf(false) }
     val reveal by rememberUpdatedState(onReveal)
     val finish by rememberUpdatedState(onFinished)
     fun complete() { ended = true }
     LaunchedEffect(ended) { if (ended) { reveal(1f); finish() } }
-    // Never trap startup on an unsupported decoder or damaged resource.
-    LaunchedEffect(Unit) { delay(if (reduceMotion) 150L else 8000L); complete() }
+    LaunchedEffect(Unit) { delay(if (reduceMotion) 150L else 3000L); complete() }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        if (!reduceMotion) LauncherVideo(
-            Uri.parse("android.resource://${context.packageName}/${R.raw.csx_intro}"),
-            Modifier.fillMaxSize(), muted = false, onFinished = { complete() }, onError = { complete() })
+        Image(androidx.compose.ui.res.painterResource(R.drawable.zero_splash), "ZERO Launcher X",
+            Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
         Text("Skip intro", color = Color.White, modifier = Modifier.align(Alignment.BottomEnd)
             .padding(20.dp).pressable { complete() }.padding(12.dp))
-        Image(androidx.compose.ui.res.painterResource(R.drawable.zero_logo), "ZERO Launcher X",
-            Modifier.align(Alignment.Center).size(112.dp).clip(RoundedCornerShape(28.dp)))
     }
 }

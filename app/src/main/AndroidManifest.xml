@@ -29,7 +29,7 @@
     </queries>
 
     <application
-        android:name=".CsApp"
+        android:name="pro.cslauncher.app.CsApp"
         android:allowBackup="false"
         android:allowAudioPlaybackCapture="true"
         android:allowNativeHeapPointerTagging="false"
@@ -47,7 +47,7 @@
         <meta-data android:name="android.game_mode_config" android:resource="@xml/game_mode_config" />
 
         <activity
-            android:name=".ui.MainActivity"
+            android:name="pro.cslauncher.app.ui.MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="sensorLandscape"
@@ -100,7 +100,7 @@
           one place where an outside tap is parsed, checked against the player's switches and run.
         -->
         <activity
-            android:name=".shortcut.ShortcutActivity"
+            android:name="pro.cslauncher.app.shortcut.ShortcutActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -113,7 +113,7 @@
           off by default and refuses every broadcast while off. Nothing here can read accounts or world data.
         -->
         <receiver
-            android:name=".shortcut.AutomationReceiver"
+            android:name="pro.cslauncher.app.shortcut.AutomationReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="pro.cslauncher.action.PLAY" />
@@ -128,81 +128,81 @@
         </receiver>
 
         <!-- Quick Settings tiles. The player adds them in the shade editor; each one is one catalog action. -->
-        <service android:name=".shortcut.tiles.PlayTile" android:exported="true" android:label="@string/tile_play" android:icon="@drawable/ic_tile_play" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+        <service android:name="pro.cslauncher.app.shortcut.tiles.PlayTile" android:exported="true" android:label="@string/tile_play" android:icon="@drawable/ic_tile_play" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
             <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="false" />
         </service>
-        <service android:name=".shortcut.tiles.BoostTile" android:exported="true" android:label="@string/tile_boost" android:icon="@drawable/ic_tile_boost" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+        <service android:name="pro.cslauncher.app.shortcut.tiles.BoostTile" android:exported="true" android:label="@string/tile_boost" android:icon="@drawable/ic_tile_boost" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>
-        <service android:name=".shortcut.tiles.RecordTile" android:exported="true" android:label="@string/tile_record" android:icon="@drawable/ic_tile_record" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+        <service android:name="pro.cslauncher.app.shortcut.tiles.RecordTile" android:exported="true" android:label="@string/tile_record" android:icon="@drawable/ic_tile_record" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>
-        <service android:name=".shortcut.tiles.FriendsTile" android:exported="true" android:label="@string/tile_friends" android:icon="@drawable/ic_tile_friends" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+        <service android:name="pro.cslauncher.app.shortcut.tiles.FriendsTile" android:exported="true" android:label="@string/tile_friends" android:icon="@drawable/ic_tile_friends" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>
-        <service android:name=".shortcut.tiles.StopTile" android:exported="true" android:label="@string/tile_stop" android:icon="@drawable/ic_tile_stop" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+        <service android:name="pro.cslauncher.app.shortcut.tiles.StopTile" android:exported="true" android:label="@string/tile_stop" android:icon="@drawable/ic_tile_stop" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
         </service>
 
         <!-- Home-screen widgets: nine sizes of the same glass card, painted by WidgetViews. -->
-        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name=".shortcut.widgets.QuickLaunchWidget" android:label="@string/widget_desc_quick">
+        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name="pro.cslauncher.app.shortcut.widgets.QuickLaunchWidget" android:label="@string/widget_desc_quick">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="pro.cslauncher.widget.TAP" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick" />
         </receiver>
-        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name=".shortcut.widgets.SingleProfileWidget" android:label="@string/widget_desc_profile">
+        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name="pro.cslauncher.app.shortcut.widgets.SingleProfileWidget" android:label="@string/widget_desc_profile">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="pro.cslauncher.widget.TAP" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_profile" />
         </receiver>
-        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name=".shortcut.widgets.ProfileGridWidget" android:label="@string/widget_desc_grid">
+        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name="pro.cslauncher.app.shortcut.widgets.ProfileGridWidget" android:label="@string/widget_desc_grid">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="pro.cslauncher.widget.TAP" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_grid" />
         </receiver>
-        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name=".shortcut.widgets.ServerStatusWidget" android:label="@string/widget_desc_server">
+        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name="pro.cslauncher.app.shortcut.widgets.ServerStatusWidget" android:label="@string/widget_desc_server">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="pro.cslauncher.widget.TAP" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_server" />
         </receiver>
-        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name=".shortcut.widgets.DownloadWidget" android:label="@string/widget_desc_download">
+        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name="pro.cslauncher.app.shortcut.widgets.DownloadWidget" android:label="@string/widget_desc_download">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="pro.cslauncher.widget.TAP" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_download" />
         </receiver>
-        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name=".shortcut.widgets.PerformanceWidget" android:label="@string/widget_desc_performance">
+        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name="pro.cslauncher.app.shortcut.widgets.PerformanceWidget" android:label="@string/widget_desc_performance">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="pro.cslauncher.widget.TAP" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_performance" />
         </receiver>
-        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name=".shortcut.widgets.QuickActionsWidget" android:label="@string/widget_desc_actions">
+        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name="pro.cslauncher.app.shortcut.widgets.QuickActionsWidget" android:label="@string/widget_desc_actions">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="pro.cslauncher.widget.TAP" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_actions" />
         </receiver>
-        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name=".shortcut.widgets.PlaytimeWidget" android:label="@string/widget_desc_playtime">
+        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name="pro.cslauncher.app.shortcut.widgets.PlaytimeWidget" android:label="@string/widget_desc_playtime">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="pro.cslauncher.widget.TAP" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_playtime" />
         </receiver>
-        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name=".shortcut.widgets.SkinHeadWidget" android:label="@string/widget_desc_skin">
+        <receiver android:permission="android.permission.BIND_APPWIDGET" android:exported="true" android:name="pro.cslauncher.app.shortcut.widgets.SkinHeadWidget" android:label="@string/widget_desc_skin">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="pro.cslauncher.widget.TAP" />
@@ -212,7 +212,7 @@
 
         <!-- Microsoft's sign-in page (login.live.com) in a web view; returns the OAuth code to the accounts page. -->
         <activity
-            android:name=".ui.MicrosoftLoginActivity"
+            android:name="pro.cslauncher.app.ui.MicrosoftLoginActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
@@ -220,14 +220,14 @@
             android:theme="@style/Theme.CSLauncher" />
 
         <activity
-            android:name=".ui.ControlEditorActivity"
+            android:name="pro.cslauncher.app.ui.ControlEditorActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.CSLauncher.Game" />
 
         <!-- In-game control editor: translucent over the running game, in the game process. -->
         <activity
-            android:name=".ui.ControlEditorOverlayActivity"
+            android:name="pro.cslauncher.app.ui.ControlEditorOverlayActivity"
             android:process=":game"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
@@ -236,7 +236,7 @@
 
         <!-- The game VM runs in its own process: a crash or System.exit never takes the launcher down. -->
         <activity
-            android:name=".game.GameActivity"
+            android:name="pro.cslauncher.app.game.GameActivity"
             android:process=":game"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
@@ -245,7 +245,7 @@
             android:theme="@style/Theme.CSLauncher.Game" />
 
         <service
-            android:name=".install.InstallService"
+            android:name="pro.cslauncher.app.install.InstallService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
@@ -254,7 +254,7 @@
              player leaves. Library and assets are fetched at build time by tools/fetch_cs_engine.sh (MIT, see
              assets/horizon/LICENSE.txt). -->
         <activity
-            android:name=".engine.CsEngineGameActivity"
+            android:name="pro.cslauncher.app.engine.CsEngineGameActivity"
             android:process=":horizon"
             android:exported="false"
             android:launchMode="singleTask"
@@ -270,7 +270,7 @@
         </activity>
         <!-- Control editor over the running engine (engine process). -->
         <activity
-            android:name=".engine.ControlEditorEngineActivity"
+            android:name="pro.cslauncher.app.engine.ControlEditorEngineActivity"
             android:process=":horizon"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
@@ -278,25 +278,25 @@
             android:theme="@style/Theme.CSLauncher.Overlay" />
         <!-- Shared CS Engine resources (one download for every CS Engine profile), installed by the engine itself. -->
         <service
-            android:name=".engine.CsEngineInstallService"
+            android:name="pro.cslauncher.app.engine.CsEngineInstallService"
             android:process=":horizon"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
         <!-- Runs one Java tool (the Forge/NeoForge installer) per process: a process can host only one JVM. -->
         <service
-            android:name=".jtask.JavaTaskService"
+            android:name="pro.cslauncher.app.jtask.JavaTaskService"
             android:process=":jtask"
             android:exported="false" />
         <service
-            android:name=".record.RecorderService"
+            android:name="pro.cslauncher.app.record.RecorderService"
             android:process=":game"
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
 
         <!-- "Game running" notification with Close / Terminate, one per game process (see game/RunningGameService). -->
         <service
-            android:name=".game.RunningGameService"
+            android:name="pro.cslauncher.app.game.RunningGameService"
             android:process=":game"
             android:exported="false"
             android:foregroundServiceType="specialUse">
@@ -304,7 +304,7 @@
                 android:value="Keeps the running Minecraft game alive in the background and offers Close (save and quit) and Terminate" />
         </service>
         <service
-            android:name=".game.RunningEngineService"
+            android:name="pro.cslauncher.app.game.RunningEngineService"
             android:process=":horizon"
             android:exported="false"
             android:foregroundServiceType="specialUse">
@@ -314,7 +314,7 @@
 
         <!-- The game folder as "CS Launcher X" in the Files app and file pickers (files/CsDocumentsProvider). -->
         <provider
-            android:name=".files.CsDocumentsProvider"
+            android:name="pro.cslauncher.app.files.CsDocumentsProvider"
             android:authorities="${applicationId}.documents"
             android:exported="true"
             android:grantUriPermissions="true"

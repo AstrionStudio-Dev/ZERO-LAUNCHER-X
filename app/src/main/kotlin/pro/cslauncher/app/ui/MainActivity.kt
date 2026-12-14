@@ -279,7 +279,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
         // CSL2-style: the launcher runs under the camera cutout too, so only the bars (when they are shown) and the
         // keyboard are avoided. This is what makes fullscreen really fill the phone's screen.
         val insets = (if (launcherSettings.ignoreNotch) WindowInsets.systemBars else WindowInsets.safeDrawing).union(WindowInsets.ime)
-        AnimatedContent(screen, Modifier.fillMaxSize().windowInsetsPadding(insets).padding(start = if (overlay == null) 64.dp else 0.dp, top = if (overlay == null) 52.dp else 0.dp), label = "screen", transitionSpec = {
+        AnimatedContent(screen, Modifier.fillMaxSize().windowInsetsPadding(insets).padding(start = if (overlay == null && tab != Tab.HOME) 64.dp else 0.dp, top = if (overlay == null && tab != Tab.HOME) 52.dp else 0.dp), label = "screen", transitionSpec = {
             if (reduce) EnterTransition.None togetherWith ExitTransition.None
             else when {
                 targetState is Screen.O && initialState is Screen.T ->
@@ -308,7 +308,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
             when (s) {
                 is Screen.T -> Box(Modifier.fillMaxSize()) {
                     when (s.tab) {
-                        Tab.HOME -> HomeScreen(vm, onOpen = { overlay = it }, onTab = { tab = it }, onSkins = { browseSkins = true; tab = Tab.BROWSE })
+                        Tab.HOME -> ReferenceHomeScreen(vm, onOpen = { overlay = it }, onTab = { tab = it })
                         Tab.PROFILES -> ProfilesScreen(vm, onEdit = { overlay = Overlay.EditProfile(it) }, onOpen = { overlay = it })
                         Tab.MANAGER -> ManagerScreen(vm, open = { overlay = Overlay.Content(it) }, browse = { tab = Tab.BROWSE })
                         Tab.BROWSE -> BrowseScreen(vm, onOpen = { overlay = it }, openSkins = browseSkins, onSkinsOpened = { browseSkins = false })
@@ -338,7 +338,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
         }
 
         // Compact glass launcher rail and top account bar: desktop hierarchy, sized for landscape touch targets.
-        if (overlay == null) {
+        if (overlay == null && tab != Tab.HOME) {
             Column(Modifier.align(Alignment.CenterStart).windowInsetsPadding(insets)
                 .fillMaxHeight().width(60.dp).padding(start = 4.dp, end = 4.dp, top = 5.dp, bottom = 7.dp)
                 .background(Color(0x3B181A22), RoundedCornerShape(16.dp)).border(1.dp, Color(0x30FFFFFF), RoundedCornerShape(16.dp)).padding(horizontal = 4.dp, vertical = 4.dp),
@@ -374,7 +374,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
             Row(Modifier.align(Alignment.TopStart).fillMaxWidth().windowInsetsPadding(insets)
                 .padding(start = 68.dp, end = 8.dp).height(50.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("CS", color = LocalPalette.current.accent, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    Text("ZERO", color = LocalPalette.current.accent, fontWeight = FontWeight.Black, fontSize = 16.sp)
                     Spacer(Modifier.width(4.dp))
                     Text("LAUNCHER X", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .5.sp, maxLines = 1)
                     Spacer(Modifier.width(10.dp))

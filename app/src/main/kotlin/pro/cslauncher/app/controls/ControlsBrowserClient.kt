@@ -28,7 +28,7 @@ object ControlsBrowser {
     const val BASE = "https://control.craftstudios.site/api/launcher/v1"
     const val SITE = "https://control.craftstudios.site"
     const val CDN_FILES = "https://control.craftstudios.site/api/v1/cdn/files"
-    const val FOOTER = "Powered by CS Controls Browser · Craft Studio × CS Launcher X"
+    const val FOOTER = "Powered by CS Controls Browser · Craft Studio × ZERO Launcher X"
 
     val CATEGORIES = listOf("PvP", "Clutch", "Bridging", "Bedwars", "Crystal", "Survival", "Speedrun", "Parkour", "Building", "Custom")
     val DEVICES = listOf("Phone", "Tablet", "Universal")

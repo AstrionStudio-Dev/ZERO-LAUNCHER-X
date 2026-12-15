@@ -23,18 +23,18 @@ jobs:
             'platforms;android-34' 'build-tools;34.0.0' 'ndk;26.3.11579264' 'cmake;3.22.1'
           echo "sdk.dir=$ANDROID_HOME" > local.properties
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build installable ZERO Launcher debug APK
-        run: ./gradlew :app:assembleDebug --console=plain
+      - name: Build installable ZERO Launcher release APK
+        run: ./gradlew :app:assembleRelease --console=plain
       - name: Verify APK
         run: |
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging app/build/outputs/apk/debug/app-debug.apk | tee /tmp/badging.txt
+          test -s app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump badging app/build/outputs/apk/release/app-release.apk | tee /tmp/badging.txt
           grep -q "package: name='com.zerolauncher.x'" /tmp/badging.txt
           grep -q "application-label:'ZERO Launcher X'" /tmp/badging.txt
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
-          stat -c 'APK_BYTES=%s' app/build/outputs/apk/debug/app-debug.apk
-          sha256sum app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+          stat -c 'APK_BYTES=%s' app/build/outputs/apk/release/app-release.apk
+          sha256sum app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ZERO-Launcher-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ZERO-Launcher-Release-APK
+          path: app/build/outputs/apk/release/app-release.apk

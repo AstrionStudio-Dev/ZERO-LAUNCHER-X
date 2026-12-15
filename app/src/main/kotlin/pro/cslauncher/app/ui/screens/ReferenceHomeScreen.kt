@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +40,7 @@ private val ZeroLine = Color(0x70FFFFFF)
 
 /** Functional recreation of the supplied Flex-style reference dashboard for ZERO Launcher X. */
 @Composable
-fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab: (Tab) -> Unit) {
+fun LegacyReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab: (Tab) -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val profile = ui.selected
     val state = vm.playState(ui, vm.jobs.collectAsStateWithLifecycle().value)
@@ -127,3 +128,99 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
 private fun Modifier.zeroSurface() = clip(RoundedCornerShape(20.dp)).background(ZeroSoft.copy(.66f)).border(1.dp, ZeroLine, RoundedCornerShape(20.dp))
 
 @Composable private fun GlassHeading(text: String, icon: String, click: () -> Unit) { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(text, color = ZeroInk.copy(.72f), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp); Spacer(Modifier.weight(1f)); ZeroCircle(icon, click = click) } }
+
+/** Reference-matched Home: primary instance, character/create card, and feature-card column. */
+@Composable
+fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab: (Tab) -> Unit) {
+    val ui by vm.ui.collectAsStateWithLifecycle()
+    val jobs by vm.jobs.collectAsStateWithLifecycle()
+    val profile = ui.selected
+    val account = ui.activeAccount
+    val state = vm.playState(ui, jobs)
+    val skin = rememberAccountSkin(vm, account)
+    val skinVersion by vm.skinVersion.collectAsStateWithLifecycle()
+    val slim = remember(account?.id, skinVersion) { if (account?.type == AccountType.OFFLINE) vm.skins.effectiveSlim(account.id) else false }
+    val cape = if (account?.type == AccountType.OFFLINE) rememberOfflineCape(vm, account.id) else null
+    val scope = rememberCoroutineScope()
+    val pickBackground = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && profile != null) scope.launch {
+            vm.importProfileImage(profile.id, pro.cslauncher.app.ui.media.ProfileMedia.Kind.BACKGROUND, uri)
+                .onSuccess { path -> vm.saveProfileLook(profile.id, profile.iconKey, profile.iconImage, path); vm.toast("Background applied") }
+                .onFailure { vm.toast(it.message ?: "Could not apply background") }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = maxWidth < 760.dp
+        Column(Modifier.fillMaxSize().then(if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
+            HomeV5Header(account, onOpen, onTab, onBackground = { pickBackground.launch(arrayOf("image/*", "video/mp4")) })
+            if (compact) {
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HomeV5Primary(profile, state, onEdit = { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }, onPlay = vm::primaryAction)
+                    HomeV5Center(profile, skin, slim, cape, onTab, onOpen, vm::primaryAction, state)
+                    HomeV5Features(onOpen, onTab)
+                }
+                Spacer(Modifier.height(78.dp))
+            } else {
+                Row(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+                    HomeV5Primary(profile, state, Modifier.weight(.9f), onEdit = { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }, onPlay = vm::primaryAction)
+                    HomeV5Center(profile, skin, slim, cape, onTab, onOpen, vm::primaryAction, state, Modifier.weight(1.15f))
+                    HomeV5Features(onOpen, onTab, Modifier.weight(1.05f))
+                }
+            }
+        }
+        HomeV5Nav(onTab, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
+    }
+}
+
+@Composable private fun HomeV5Header(account: pro.cslauncher.core.account.Account?, onOpen: (Overlay) -> Unit, onTab: (Tab) -> Unit, onBackground: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(R.drawable.zero_logo), "ZERO Launcher X", Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
+        Spacer(Modifier.width(9.dp)); Column { Text("ZERO LAUNCHER X", color = ZeroInk, fontSize = 18.sp, fontWeight = FontWeight.Black); Text("V5 · Java Edition · Premium", color = ZeroInk.copy(.66f), fontSize = 10.sp) }
+        Spacer(Modifier.width(16.dp)); Row(Modifier.weight(1f).height(44.dp).zeroSurface().clickable { onTab(Tab.BROWSE) }, verticalAlignment = Alignment.CenterVertically) { AppIcon("search", size = 18.dp, tint = ZeroInk.copy(.72f)); Spacer(Modifier.width(8.dp)); Text("Search mods, packs, servers...", color = ZeroInk.copy(.68f), fontSize = 12.sp, maxLines = 1); Spacer(Modifier.weight(1f)); Text("RAM: launcher", color = ZeroInk.copy(.75f), fontSize = 10.sp, modifier = Modifier.padding(end = 12.dp)) }
+        Spacer(Modifier.width(8.dp)); GlassIconButton("plus", "New instance", { onTab(Tab.PROFILES) }, size = 44.dp); Spacer(Modifier.width(7.dp)); GlassIconButton("download", "Choose background", onBackground, size = 44.dp); Spacer(Modifier.width(7.dp))
+        Row(Modifier.widthIn(min = 130.dp, max = 190.dp).zeroSurface().clickable { onOpen(Overlay.Accounts) }.padding(horizontal = 9.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) { AppIcon("user", size = 20.dp, tint = ZeroInk); Spacer(Modifier.width(7.dp)); Column { Text(account?.username ?: "Add account", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(if (account == null) "Sign in to play" else account.type.name.lowercase(), color = ZeroInk.copy(.66f), fontSize = 9.sp) } }
+    }
+}
+
+@Composable private fun HomeV5Primary(profile: pro.cslauncher.core.profile.Profile?, state: PlayState, modifier: Modifier = Modifier, onEdit: () -> Unit, onPlay: () -> Unit) {
+    GlassCard(modifier.fillMaxHeight().heightIn(min = 340.dp), strong = true, shape = RoundedCornerShape(24.dp), padding = 16.dp) {
+        Column(Modifier.fillMaxSize()) {
+            Row(verticalAlignment = Alignment.CenterVertically) { Text("PRIMARY INSTANCE", color = ZeroInk.copy(.72f), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp); Spacer(Modifier.weight(1f)); GlassIconButton("edit", "Edit instance", onEdit, size = 40.dp) }
+            Spacer(Modifier.height(16.dp)); ArtSlot(70.dp) { ArtIcon(profile?.iconKey ?: "grass", size = 48.dp) }
+            Spacer(Modifier.height(14.dp)); Text(profile?.name ?: "No instance selected", color = ZeroInk, fontSize = 21.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(profile?.let { "${it.versionId} · ${it.loader?.type?.name?.lowercase()?.replaceFirstChar(Char::uppercase) ?: if (it.isOptiFine) "OptiFine" else "Vanilla"}" } ?: "Create an instance to play", color = ZeroInk.copy(.72f), fontSize = 12.sp)
+            profile?.loader?.let { Text("${it.version} · installed content", color = ZeroInk.copy(.6f), fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(top = 15.dp)) { Badge(if (profile == null) "EMPTY" else if (state == PlayState.READY) "READY" else state.label.uppercase(), if (profile == null) ZeroInk.copy(.6f) else ZeroBlue); Badge(if (profile?.lastRun?.outcome == pro.cslauncher.core.profile.RunOutcome.CRASHED) "CRASHED" else "STABLE", if (profile?.lastRun?.outcome == pro.cslauncher.core.profile.RunOutcome.CRASHED) Color(0xFFFF7A7A) else ZeroBlue) }
+            Text("Last played: ${profile?.lastPlayedAtMs?.let(::relativeTime) ?: "Never"}", color = ZeroInk.copy(.68f), fontSize = 11.sp, modifier = Modifier.padding(top = 13.dp))
+            Spacer(Modifier.weight(1f)); GlassButton(if (profile == null) "CREATE INSTANCE" else "PLAY INSTANCE", onPlay, Modifier.fillMaxWidth(), style = GlassStyle.PRIMARY, icon = if (profile == null) "plus" else "play", height = 54.dp, fontSize = 13.sp)
+        }
+    }
+}
+
+@Composable private fun HomeV5Center(profile: pro.cslauncher.core.profile.Profile?, skin: ImageBitmap?, slim: Boolean, cape: ImageBitmap?, onTab: (Tab) -> Unit, onOpen: (Overlay) -> Unit, onPlay: () -> Unit, state: PlayState, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(11.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        GlassCard(Modifier.fillMaxWidth().height(78.dp), strong = true, shape = RoundedCornerShape(22.dp), padding = 13.dp, onClick = { onTab(Tab.PROFILES) }) { Row(verticalAlignment = Alignment.CenterVertically) { IconChip("plus", tint = Tint.VIOLET, size = 42.dp); Spacer(Modifier.width(11.dp)); Column { Text("Create New Instance", color = ZeroInk, fontSize = 17.sp, fontWeight = FontWeight.Black); Text("Vanilla, Fabric, Quilt, OptiFine or a modpack", color = ZeroInk.copy(.68f), fontSize = 10.sp) } } }
+        Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) { SkinModel3D(skin, slim, Modifier.fillMaxSize().padding(8.dp), emote = PlayerEmote.IDLE, cape = cape, pitch = .12f) }
+        GlassCard(Modifier.fillMaxWidth().height(72.dp), shape = RoundedCornerShape(20.dp), padding = 12.dp, onClick = { onOpen(Overlay.Worlds) }) { Row(verticalAlignment = Alignment.CenterVertically) { IconChip("world", tint = Tint.VIOLET, size = 40.dp); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text("Quick Resume", color = ZeroInk, fontSize = 16.sp, fontWeight = FontWeight.Black); Text(profile?.let { "${it.name} · ${it.effectiveVersionId}" } ?: "Select an instance to continue", color = ZeroInk.copy(.68f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }; AppIcon("chevron_right", size = 20.dp, tint = ZeroInk.copy(.72f)) } }
+    }
+}
+
+@Composable private fun HomeV5Features(onOpen: (Overlay) -> Unit, onTab: (Tab) -> Unit, modifier: Modifier = Modifier) {
+    val features = listOf(
+        Triple("puzzle", "Mods", { onOpen(Overlay.Content(ContentSection.MODS)) }), Triple("palette", "Packs", { onOpen(Overlay.Content(ContentSection.RESOURCE_PACKS)) }),
+        Triple("world", "Worlds", { onOpen(Overlay.Worlds) }), Triple("gamepad", "Controls", { onOpen(Overlay.Controls) }),
+        Triple("download", "Control packs", { onOpen(Overlay.ControlsBrowser) }), Triple("bolt", "OptiFine", { onOpen(Overlay.OptiFine(null)) }),
+        Triple("video", "Videos", { onOpen(Overlay.Content(ContentSection.RECORDINGS)) }), Triple("image", "Shots", { onOpen(Overlay.Content(ContentSection.SCREENSHOTS)) })
+    )
+    Column(modifier.fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { Text("FEATURE CARDS", color = ZeroInk.copy(.72f), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp); Spacer(Modifier.weight(1f)); Text("See all ›", color = ZeroBlue, fontSize = 11.sp, modifier = Modifier.clickable { onTab(Tab.MANAGER) }) }
+        features.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) { pair.forEach { (icon, label, action) -> GlassTile(icon, label, action, Modifier.weight(1f), chip = 30.dp) } } }
+        GlassTile("file", "Logs", { onOpen(Overlay.Logs) }, Modifier.fillMaxWidth(), chip = 30.dp)
+    }
+}
+
+@Composable private fun HomeV5Nav(onTab: (Tab) -> Unit, modifier: Modifier) {
+    Row(modifier.widthIn(min = 340.dp, max = 560.dp).height(68.dp).glass(RoundedCornerShape(34.dp), strong = true, elevation = 10.dp).padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+        listOf(Tab.HOME, Tab.PROFILES, Tab.BROWSE, Tab.FRIENDS, Tab.SETTINGS).forEach { t -> Column(Modifier.width(70.dp).fillMaxHeight().clip(RoundedCornerShape(26.dp)).background(if (t == Tab.HOME) ZeroBlue.copy(.32f) else Color.Transparent).clickable { onTab(t) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { AppIcon(t.icon, size = 20.dp, tint = if (t == Tab.HOME) ZeroBlue else ZeroInk.copy(.68f)); Text(if (t == Tab.PROFILES) "Instances" else t.label, color = ZeroInk, fontSize = 9.sp, fontWeight = if (t == Tab.HOME) FontWeight.Bold else FontWeight.Normal) } }
+    }
+}

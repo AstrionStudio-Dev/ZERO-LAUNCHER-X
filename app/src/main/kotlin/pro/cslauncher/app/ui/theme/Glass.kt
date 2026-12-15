@@ -138,7 +138,7 @@ class SquircleShape(private val radius: Dp) : Shape {
     override fun hashCode(): Int = radius.hashCode()
 }
 
-val CardShape: Shape = RoundedCornerShape(14.dp)
+val CardShape: Shape = RoundedCornerShape(18.dp)
 
 // ====================================================================== modifiers
 
@@ -172,7 +172,7 @@ fun Modifier.glass(shape: Shape = CardShape, strong: Boolean = false, fill: Colo
         } else Modifier)
 }
 
-private val RimBrush = Brush.verticalGradient(listOf(Color(0x55FFFFFF), Color(0x22FFFFFF), Color(0x10FFFFFF)))
+private val RimBrush = Brush.verticalGradient(listOf(Color(0x68FFFFFF), Color(0x2EFFFFFF), Color(0x14FFFFFF)))
 private val GlassSheen = Brush.verticalGradient(listOf(Color(0x18FFFFFF), Color(0x05FFFFFF), Color(0x09000000)))
 private val StrongGlassSheen = Brush.verticalGradient(listOf(Color(0x12FFFFFF), Color.Transparent, Color(0x12000000)))
 

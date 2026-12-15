@@ -274,7 +274,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
         // Dynamic profile background image across the entire launcher with frosted dark cinematic glass overlay
         val activeBg = ui.selected?.backgroundImage
         pro.cslauncher.app.ui.media.ProfileBackdrop(activeBg, Modifier.fillMaxSize(), maxPx = 1920)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x660B0D12), Color(0x9408090C)))))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x520B0D12), Color(0x8608090C)))))
         val screen: Screen = overlay?.let { Screen.O(it) } ?: Screen.T(tab)
         // CSL2-style: the launcher runs under the camera cutout too, so only the bars (when they are shown) and the
         // keyboard are avoided. This is what makes fullscreen really fill the phone's screen.

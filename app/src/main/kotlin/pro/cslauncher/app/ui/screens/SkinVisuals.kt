@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -89,14 +90,14 @@ private fun DrawScope.part(img: ImageBitmap, u: Int, v: Int, w: Int, h: Int, x: 
         filterQuality = FilterQuality.None)
 }
 
-/** Face with the hat layer, pixel-sharp; the plain head icon when there is no skin. */
+/** Pixel-sharp Minecraft head with its hat layer; use the bundled Minecraft skin if no account skin exists. */
 @Composable
 fun SkinFace(skin: ImageBitmap?, size: Dp, modifier: Modifier = Modifier) {
-    if (skin == null || skin.width < 64 || skin.height < 32) { ArtIcon("head", modifier, size = size * 0.85f); return }
+    val faceSkin = skin?.takeIf { it.width >= 64 && it.height >= 32 } ?: ImageBitmap.imageResource(com.zerolauncher.x.R.drawable.free_player)
     Canvas(modifier.size(size)) {
         val px = this.size.minDimension / 9f
-        part(skin, 8, 8, 8, 8, 0.5f, 0.5f, px)
-        part(skin, 40, 8, 8, 8, 0.5f, 0.5f, px, grow = 0.5f)
+        part(faceSkin, 8, 8, 8, 8, 0.5f, 0.5f, px)
+        part(faceSkin, 40, 8, 8, 8, 0.5f, 0.5f, px, grow = 0.5f)
     }
 }
 

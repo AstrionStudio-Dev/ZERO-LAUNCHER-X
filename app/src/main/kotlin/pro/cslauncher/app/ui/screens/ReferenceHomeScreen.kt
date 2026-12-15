@@ -186,6 +186,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
     val cape = if (account?.type == AccountType.OFFLINE) rememberOfflineCape(vm, account.id) else null
     val scope = rememberCoroutineScope()
     var showEmotes by remember { mutableStateOf(false) }
+    var showSetupPicker by remember { mutableStateOf(false) }
     var selectedEmote by remember { mutableStateOf(PlayerEmote.IDLE) }
     var repeatEmote by remember { mutableStateOf(false) }
     LaunchedEffect(selectedEmote, repeatEmote) {
@@ -201,6 +202,12 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
                 .onFailure { vm.toast(it.message ?: "Could not apply background") }
         }
     }
+    val selectSetup: () -> Unit = {
+        if (ui.profiles.profiles.isEmpty()) onTab(Tab.PROFILES) else showSetupPicker = true
+    }
+    val selectWallpaper: () -> Unit = {
+        if (profile == null) selectSetup() else pickBackground.launch(arrayOf("image/*", "video/mp4"))
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val configuration = LocalConfiguration.current
         val density = LocalDensity.current.density
@@ -213,14 +220,14 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
             if (layout.stacked) {
                 Column(Modifier.padding(horizontal = layout.sidePadding, vertical = layout.gap).padding(bottom = layout.dockClearance), verticalArrangement = Arrangement.spacedBy(layout.gap)) {
                     HomeV5Primary(profile, state, layout, onEdit = { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }, onPlay = { if (profile == null) onOpen(Overlay.CreateProfile) else vm.primaryAction() })
-                    HomeV5Center(profile, skin, slim, cape, selectedEmote, layout, onTab, onOpen, vm::primaryAction, state, compact = true, onCharacterClick = { showEmotes = true }, onEmotes = { showEmotes = true }, onWallpaper = { if (profile == null) onOpen(Overlay.CreateProfile) else pickBackground.launch(arrayOf("image/*", "video/mp4")) })
+                    HomeV5Center(skin, slim, cape, selectedEmote, layout, selectSetup, onOpen, compact = true, onCharacterClick = { showEmotes = true }, onEmotes = { showEmotes = true }, onWallpaper = selectWallpaper)
                     HomeV5Features(onOpen, onTab, layout)
                     HomeV5AccountCard(vm, account, onOpen, Modifier.fillMaxWidth())
                 }
             } else {
                 Row(Modifier.weight(1f).fillMaxWidth().padding(start = layout.sidePadding, end = layout.sidePadding, top = layout.gap, bottom = layout.dockClearance), horizontalArrangement = Arrangement.spacedBy(layout.gap), verticalAlignment = Alignment.Top) {
                     HomeV5Primary(profile, state, layout, Modifier.weight(.9f), onEdit = { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }, onPlay = { if (profile == null) onOpen(Overlay.CreateProfile) else vm.primaryAction() })
-                    HomeV5Center(profile, skin, slim, cape, selectedEmote, layout, onTab, onOpen, vm::primaryAction, state, Modifier.weight(1.15f), compact = false, onCharacterClick = { showEmotes = true }, onEmotes = { showEmotes = true }, onWallpaper = { if (profile == null) onOpen(Overlay.CreateProfile) else pickBackground.launch(arrayOf("image/*", "video/mp4")) })
+                    HomeV5Center(skin, slim, cape, selectedEmote, layout, selectSetup, onOpen, Modifier.weight(1.15f), compact = false, onCharacterClick = { showEmotes = true }, onEmotes = { showEmotes = true }, onWallpaper = selectWallpaper)
                     HomeV5Features(onOpen, onTab, layout, Modifier.weight(1.05f))
                 }
             }
@@ -238,6 +245,14 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
             }
             drawPath(sparkle, ZeroInk.copy(alpha = .42f))
         }
+        if (showSetupPicker) ProfilePickerDialog(
+            vm = vm,
+            profiles = ui.profiles.profiles,
+            selectedId = profile?.id,
+            title = "Select Setup",
+            onManage = { showSetupPicker = false; onTab(Tab.PROFILES) },
+            onDismiss = { showSetupPicker = false }
+        )
         if (showEmotes) EmoteWheel(
             repeat = repeatEmote,
             onRepeat = { repeatEmote = it },
@@ -290,7 +305,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
     }
 }
 
-@Composable private fun HomeV5Center(profile: pro.cslauncher.core.profile.Profile?, skin: ImageBitmap?, slim: Boolean, cape: ImageBitmap?, emote: PlayerEmote, layout: HomeLayoutSpec, onTab: (Tab) -> Unit, onOpen: (Overlay) -> Unit, onPlay: () -> Unit, state: PlayState, modifier: Modifier = Modifier, compact: Boolean, onCharacterClick: () -> Unit, onEmotes: () -> Unit, onWallpaper: () -> Unit) {
+@Composable private fun HomeV5Center(skin: ImageBitmap?, slim: Boolean, cape: ImageBitmap?, emote: PlayerEmote, layout: HomeLayoutSpec, onSetup: () -> Unit, onOpen: (Overlay) -> Unit, modifier: Modifier = Modifier, compact: Boolean, onCharacterClick: () -> Unit, onEmotes: () -> Unit, onWallpaper: () -> Unit) {
     Column((if (compact) modifier.height(layout.centerHeight + 144.dp) else modifier.fillMaxHeight()), verticalArrangement = Arrangement.spacedBy(layout.gap), horizontalAlignment = Alignment.CenterHorizontally) {
         Box((if (compact) Modifier.height(layout.centerHeight) else Modifier.weight(1f)).fillMaxWidth().clip(RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
             SkinModel3D(skin, slim, Modifier.fillMaxSize().padding(4.dp).clickable { onCharacterClick() }, emote = emote, cape = cape, pitch = .12f, interactive = !compact, animate = true)
@@ -302,7 +317,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
             }
         }
         Row(Modifier.fillMaxWidth().height(52.dp).glass(RoundedCornerShape(18.dp), strong = true).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
-            HomeV5Option("selected_dot", "Select Setup") { onTab(Tab.PROFILES) }
+            HomeV5Option("selected_dot", "Select Setup", onSetup)
             Box(Modifier.width(1.dp).height(22.dp).background(ZeroLine))
             HomeV5Option("image", "Wallpaper", onWallpaper)
             Box(Modifier.width(1.dp).height(22.dp).background(ZeroLine))

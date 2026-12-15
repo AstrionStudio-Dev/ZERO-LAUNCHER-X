@@ -9,9 +9,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,8 +66,8 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource(R.drawable.zero_logo), "ZERO Launcher X", Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)))
             Spacer(Modifier.width(10.dp)); Column { Text("ZERO LAUNCHER X", color = ZeroInk, fontSize = 18.sp, fontWeight = FontWeight.Black); Text("V5 · Java Edition · Premium", color = ZeroInk.copy(.68f), fontSize = 10.sp) }
-            Spacer(Modifier.width(18.dp)); Row(Modifier.weight(1f).height(44.dp).zeroSurface(), verticalAlignment = Alignment.CenterVertically) { AppIcon("search", 18.dp, ZeroInk.copy(.75f)); Spacer(Modifier.width(8.dp)); Text("Search mods, packs, servers...", color = ZeroInk.copy(.68f), fontSize = 12.sp, maxLines = 1); Spacer(Modifier.weight(1f)); Text("RAM: launcher", color = ZeroInk.copy(.78f), fontSize = 10.sp, modifier = Modifier.padding(end = 12.dp)) }
-            Spacer(Modifier.width(8.dp)); ZeroCircle("plus") { onTab(Tab.PROFILES) }; Spacer(Modifier.width(8.dp)); ZeroCircle("download") { pickBackground.launch(arrayOf("image/*", "video/mp4")) }; Spacer(Modifier.width(8.dp)); Row(Modifier.zeroSurface().clickable { onOpen(Overlay.Accounts) }.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) { AppIcon("user", 20.dp, ZeroInk); Spacer(Modifier.width(6.dp)); Text(ui.activeAccount?.username ?: "Add account", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Spacer(Modifier.width(18.dp)); Row(Modifier.weight(1f).height(44.dp).zeroSurface(), verticalAlignment = Alignment.CenterVertically) { AppIcon("search", size = 18.dp, tint = ZeroInk.copy(.75f)); Spacer(Modifier.width(8.dp)); Text("Search mods, packs, servers...", color = ZeroInk.copy(.68f), fontSize = 12.sp, maxLines = 1); Spacer(Modifier.weight(1f)); Text("RAM: launcher", color = ZeroInk.copy(.78f), fontSize = 10.sp, modifier = Modifier.padding(end = 12.dp)) }
+            Spacer(Modifier.width(8.dp)); ZeroCircle("plus") { onTab(Tab.PROFILES) }; Spacer(Modifier.width(8.dp)); ZeroCircle("download") { pickBackground.launch(arrayOf("image/*", "video/mp4")) }; Spacer(Modifier.width(8.dp)); Row(Modifier.zeroSurface().clickable { onOpen(Overlay.Accounts) }.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) { AppIcon("user", size = 20.dp, tint = ZeroInk); Spacer(Modifier.width(6.dp)); Text(ui.activeAccount?.username ?: "Add account", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1.45f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -112,7 +114,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
         }
         if (!compact) Spacer(Modifier.height(72.dp))
         }
-        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).zeroSurface().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf(Tab.HOME, Tab.PROFILES, Tab.BROWSE, Tab.FRIENDS, Tab.SETTINGS).forEach { t -> Column(Modifier.width(66.dp).clip(RoundedCornerShape(20.dp)).background(if (t == Tab.HOME) ZeroBlue.copy(.42f) else Color.Transparent).clickable { onTab(t) }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) { AppIcon(t.icon, 18.dp, if (t == Tab.HOME) Color.White else ZeroInk.copy(.68f)); Text(if (t == Tab.PROFILES) "Instances" else t.label, color = ZeroInk, fontSize = 8.sp) } } }
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).zeroSurface().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf(Tab.HOME, Tab.PROFILES, Tab.BROWSE, Tab.FRIENDS, Tab.SETTINGS).forEach { t -> Column(Modifier.width(66.dp).clip(RoundedCornerShape(20.dp)).background(if (t == Tab.HOME) ZeroBlue.copy(.42f) else Color.Transparent).clickable { onTab(t) }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) { AppIcon(t.icon, size = 18.dp, tint = if (t == Tab.HOME) Color.White else ZeroInk.copy(.68f)); Text(if (t == Tab.PROFILES) "Instances" else t.label, color = ZeroInk, fontSize = 8.sp) } } }
     }
 }
 

@@ -279,7 +279,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
 
 @Composable private fun HomeV5AccountCard(account: pro.cslauncher.core.account.Account?, onOpen: (Overlay) -> Unit, modifier: Modifier) {
     Row(modifier.widthIn(min = 160.dp, max = 230.dp).zeroSurface().clickable { onOpen(Overlay.Accounts) }.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconChip("user", tint = ZeroInk, size = 38.dp); Spacer(Modifier.width(8.dp)); Column { Text(account?.username ?: "Add account", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(if (account == null) "Sign in to play" else account.type.name.lowercase(), color = ZeroInk.copy(.68f), fontSize = 9.sp) }
+        Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(.12f)), contentAlignment = Alignment.Center) { AppIcon("user", size = 21.dp, tint = ZeroInk) }; Spacer(Modifier.width(8.dp)); Column { Text(account?.username ?: "Add account", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(if (account == null) "Sign in to play" else account.type.name.lowercase(), color = ZeroInk.copy(.68f), fontSize = 9.sp) }
     }
 }
 

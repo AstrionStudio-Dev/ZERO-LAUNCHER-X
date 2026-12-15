@@ -285,7 +285,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
                 Badge(if (profile?.lastRun?.outcome == pro.cslauncher.core.profile.RunOutcome.CRASHED) "CRASHED" else "STABLE", if (profile?.lastRun?.outcome == pro.cslauncher.core.profile.RunOutcome.CRASHED) Color(0xFFFF7A7A) else Color(0xFF63D6A5))
             }
             Text(profile?.lastPlayedAtMs?.let { "Played ${relativeTime(it)}" } ?: "Never played", color = ZeroInk.copy(.68f), fontSize = 11.sp, modifier = Modifier.padding(top = 13.dp))
-            Spacer(Modifier.weight(1f)); HomeV5PlayButton(if (profile == null) "CREATE INSTANCE" else "PLAY", onPlay, Modifier.fillMaxWidth(), icon = if (profile == null) "plus" else "play")
+            Spacer(Modifier.weight(1f)); HomeV5PlayButton(if (profile == null) "CREATE INSTANCE" else "Play", onPlay, Modifier.fillMaxWidth(), icon = if (profile == null) "plus" else "play")
         }
     }
 }
@@ -319,7 +319,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
         Triple("record", "Videos", { onOpen(Overlay.Content(ContentSection.RECORDINGS)) }), Triple("image", "Shots", { onOpen(Overlay.Content(ContentSection.SCREENSHOTS)) })
     )
     val scrollable = layout.height < 600.dp
-    Column(modifier.heightIn(min = 410.dp).then(if (scrollable && !layout.stacked) Modifier.verticalScroll(rememberScrollState()) else Modifier), verticalArrangement = Arrangement.spacedBy(layout.gap)) {
+    Column(modifier.then(if (scrollable && !layout.stacked) Modifier.verticalScroll(rememberScrollState()) else Modifier), verticalArrangement = Arrangement.spacedBy(layout.gap)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("FEATURE CARDS", color = ZeroInk.copy(.72f), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Spacer(Modifier.weight(1f))
@@ -354,7 +354,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
 
 @Composable private fun HomeV5AccountCard(vm: LauncherViewModel, account: pro.cslauncher.core.account.Account?, onOpen: (Overlay) -> Unit, modifier: Modifier) {
     Row(modifier.widthIn(min = 160.dp, max = 230.dp).zeroSurface().clickable { onOpen(Overlay.Accounts) }.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(.12f)), contentAlignment = Alignment.Center) { AccountFace(vm, account, 30.dp) }; Spacer(Modifier.width(8.dp)); Column { Text(account?.username ?: "Login", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(if (account == null) "Microsoft" else if (account.type == AccountType.OFFLINE) "Offline" else "Microsoft", color = ZeroInk.copy(.68f), fontSize = 9.sp) }
+        Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(.12f)), contentAlignment = Alignment.Center) { AccountFace(vm, account, 30.dp) }; Spacer(Modifier.width(8.dp)); Column { Text(account?.username ?: "Login", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(if (account == null) "Microsoft" else if (account.type == AccountType.OFFLINE) "Offline" else "Microsoft", color = ZeroInk.copy(.68f), fontSize = 9.sp) }
     }
 }
 

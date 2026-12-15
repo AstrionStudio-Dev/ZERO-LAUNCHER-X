@@ -308,7 +308,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
             when (s) {
                 is Screen.T -> Box(Modifier.fillMaxSize()) {
                     when (s.tab) {
-                        Tab.HOME -> HomeScreen(vm, onOpen = { overlay = it }, onTab = { tab = it }, onSkins = { browseSkins = true; tab = Tab.BROWSE })
+                        Tab.HOME -> ReferenceHomeScreen(vm, onOpen = { overlay = it }, onTab = { tab = it })
                         Tab.PROFILES -> ProfilesScreen(vm, onEdit = { overlay = Overlay.EditProfile(it) }, onOpen = { overlay = it })
                         Tab.MANAGER -> ManagerScreen(vm, open = { overlay = Overlay.Content(it) }, browse = { tab = Tab.BROWSE })
                         Tab.BROWSE -> BrowseScreen(vm, onOpen = { overlay = it }, openSkins = browseSkins, onSkinsOpened = { browseSkins = false })

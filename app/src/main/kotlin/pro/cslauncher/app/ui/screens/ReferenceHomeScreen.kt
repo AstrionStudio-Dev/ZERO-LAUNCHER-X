@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zerolauncher.x.R
 import pro.cslauncher.app.ui.*
 import pro.cslauncher.app.ui.theme.AppIcon
+import pro.cslauncher.core.account.AccountType
 
 private val ZeroInk = Color(0xFF071B43)
 private val ZeroBlue = Color(0xFF147FEA)
@@ -37,6 +38,13 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
     val ui by vm.ui.collectAsStateWithLifecycle()
     val profile = ui.selected
     val state = vm.playState(ui, vm.jobs.collectAsStateWithLifecycle().value)
+    val account = ui.activeAccount
+    val skin = rememberAccountSkin(vm, account)
+    val skinVersion by vm.skinVersion.collectAsStateWithLifecycle()
+    val slim = androidx.compose.runtime.remember(account?.id, skinVersion) {
+        if (account?.type == AccountType.OFFLINE) vm.skins.effectiveSlim(account.id) else false
+    }
+    val cape = if (account?.type == AccountType.OFFLINE) rememberOfflineCape(vm, account.id) else null
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFFE8F5FF), Color(0xFFA9D2FA), Color(0xFFDDEEFF)))) ) {
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.White.copy(.62f), Color.Transparent), radius = 1100f)))
         Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -63,16 +71,16 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
             Column(Modifier.weight(1.05f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(220.dp).clip(RoundedCornerShape(30.dp)).background(Color.White.copy(.25f)).border(1.dp, ZeroLine, RoundedCornerShape(30.dp)), contentAlignment = Alignment.Center) {
-                        Image(painterResource(R.drawable.zero_logo), "ZERO Launcher X", Modifier.size(145.dp).clip(RoundedCornerShape(32.dp)), contentScale = ContentScale.Crop)
+                        SkinModel3D(skin, slim, Modifier.fillMaxSize().padding(14.dp), emote = PlayerEmote.IDLE, cape = cape, pitch = 0.18f)
                     }
                 }
                 Row(Modifier.fillMaxWidth().zeroSurface().clickable { onTab(Tab.PROFILES) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Image(painterResource(R.drawable.zero_logo), null, Modifier.size(34.dp).clip(CircleShape))
-                    Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text(profile?.name ?: "ZERO Launcher", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 15.sp); Text(profile?.effectiveVersionId ?: "Select an instance", color = ZeroInk.copy(.7f), fontSize = 11.sp) }
+                    Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text(profile?.name ?: "ZERO Launcher X", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 15.sp); Text(profile?.effectiveVersionId ?: "Select an instance", color = ZeroInk.copy(.7f), fontSize = 11.sp) }
                     AppIcon("chevron_down", size = 18.dp, tint = ZeroInk)
                 }
                 Spacer(Modifier.height(10.dp))
-                Box(Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(30.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF56C8FF), ZeroBlue))).clickable(enabled = profile != null) { vm.primaryAction() }, contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(30.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF56C8FF), ZeroBlue))).clickable { if (profile == null) onTab(Tab.PROFILES) else vm.primaryAction() }, contentAlignment = Alignment.Center) {
                     AppIcon(if (state == PlayState.INSTALL) "download" else "play", size = 25.dp, tint = Color.White); Spacer(Modifier.width(12.dp)); Text(if (profile == null) "Select Instance" else state.label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
                 }
                 Spacer(Modifier.height(10.dp)); Row(Modifier.fillMaxWidth().zeroSurface().padding(10.dp), horizontalArrangement = Arrangement.SpaceEvenly) { ZeroMini("cube", "Instances") { onTab(Tab.PROFILES) }; ZeroMini("image", "Wallpaper") { onTab(Tab.SETTINGS) }; ZeroMini("star", "Emotes") { onOpen(Overlay.About) } }
@@ -80,20 +88,20 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
             Column(Modifier.weight(1.15f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { Spacer(Modifier.weight(1f)); Row(Modifier.zeroSurface().padding(horizontal = 14.dp, vertical = 9.dp).clickable { onOpen(Overlay.Accounts) }, verticalAlignment = Alignment.CenterVertically) { AppIcon("user_add", size = 25.dp, tint = ZeroInk); Spacer(Modifier.width(10.dp)); Column { Text(ui.activeAccount?.username ?: "Add account", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 14.sp); Text("Sign in to play", color = ZeroInk.copy(.75f), fontSize = 11.sp) } } }
                 Text("Featured Servers", color = ZeroInk, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 22.dp, start = 8.dp))
-                ServerCard("Hypixel", "mc.hypixel.net", R.drawable.hypixel_server_icon, "MINIGAMES   SKYBLOCK") { onTab(Tab.SERVERS) }
-                ServerCard("DonutSMP", "donutsmp.net", R.drawable.donutsmp_server_icon, "SURVIVAL   ECONOMY   PVP") { onTab(Tab.SERVERS) }
-                ServerCard("Community", "Play with friends", R.drawable.zero_logo, "ZERO LAUNCHER") { onTab(Tab.FRIENDS) }
+                featuredServers.take(3).forEach { server ->
+                    ServerCard(server.name, server.address, server.icon, server.category) { vm.playServer(server.address) }
+                }
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.fillMaxWidth().height(105.dp).zeroSurface().background(Brush.horizontalGradient(listOf(Color(0xFF2B78C8), Color(0xFF67C8FF))), RoundedCornerShape(24.dp)).padding(18.dp)) { Column { Text("Join the ZERO community", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black); Text("Get updates, support, and more!", color = Color.White.copy(.9f), fontSize = 12.sp) } }
+                Box(Modifier.fillMaxWidth().height(105.dp).zeroSurface().background(Brush.horizontalGradient(listOf(Color(0xFF2B78C8), Color(0xFF67C8FF))), RoundedCornerShape(24.dp)).clickable { onOpen(Overlay.About) }.padding(18.dp)) { Column { Text("Join the ZERO community", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black); Text("Get updates, support, and more!", color = Color.White.copy(.9f), fontSize = 12.sp) } }
             }
         }
     }
 }
 
-@Composable private fun ZeroRail(tab: Tab, onTab: (Tab) -> Unit, onOpen: (Overlay) -> Unit) { Column(Modifier.width(106.dp).fillMaxHeight().zeroSurface().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) { Image(painterResource(R.drawable.zero_logo), "ZERO Launcher X", Modifier.size(62.dp).clip(RoundedCornerShape(18.dp))); Spacer(Modifier.height(12.dp)); listOf(Tab.HOME, Tab.PROFILES, Tab.BROWSE, Tab.SERVERS, Tab.FRIENDS, Tab.SETTINGS).forEach { t -> Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (t == tab) Color(0xFF63B7FF).copy(.65f) else Color.Transparent).clickable { onTab(t) }.padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) { AppIcon(t.icon, size = 23.dp, tint = ZeroInk); Text(if (t == Tab.HOME) "Play" else t.label, color = ZeroInk, fontSize = 11.sp) } } } }
+@Composable private fun ZeroRail(tab: Tab, onTab: (Tab) -> Unit, onOpen: (Overlay) -> Unit) { Column(Modifier.width(106.dp).fillMaxHeight().zeroSurface().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) { Image(painterResource(R.drawable.zero_logo), "ZERO Launcher X", Modifier.size(62.dp).clip(RoundedCornerShape(18.dp))); Spacer(Modifier.height(12.dp)); listOf(Tab.HOME to "Play", Tab.PROFILES to "Profiles", Tab.BROWSE to "Browse", Tab.SERVERS to "Servers", Tab.FRIENDS to "Friends", Tab.FRIENDS to "Community", Tab.SETTINGS to "Settings").forEachIndexed { i, entry -> val t = entry.first; Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (t == tab && (i != 5 || tab == Tab.FRIENDS)) Color(0xFF63B7FF).copy(.65f) else Color.Transparent).clickable { if (i == 5) onOpen(Overlay.About) else onTab(t) }.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) { AppIcon(if (i == 5) "group" else t.icon, size = 22.dp, tint = ZeroInk); Text(entry.second, color = ZeroInk, fontSize = 10.sp) } } } }
 @Composable private fun ZeroPill(text: String, color: Color) { Text(text, color = color, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.background(Color.White.copy(.4f), CircleShape).border(1.dp, ZeroLine, CircleShape).padding(horizontal = 15.dp, vertical = 8.dp)) }
 @Composable private fun ZeroCircle(icon: String, click: () -> Unit) { Box(Modifier.size(52.dp).zeroSurface().clickable { click() }, contentAlignment = Alignment.Center) { AppIcon(icon, size = 25.dp, tint = ZeroInk) } }
 @Composable private fun ZeroAction(icon: String, title: String, subtitle: String, click: () -> Unit) { Row(Modifier.fillMaxWidth().height(62.dp).zeroSurface().clickable { click() }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(38.dp).background(Color.White.copy(.45f), CircleShape), contentAlignment = Alignment.Center) { AppIcon(icon, size = 22.dp, tint = ZeroBlue) }; Spacer(Modifier.width(14.dp)); Column(Modifier.weight(1f)) { Text(title, color = ZeroInk, fontSize = 15.sp, fontWeight = FontWeight.Bold); Text(subtitle, color = ZeroInk.copy(.72f), fontSize = 11.sp) }; AppIcon("chevron_right", size = 18.dp, tint = ZeroInk) } }
 @Composable private fun ZeroMini(icon: String, text: String, click: () -> Unit) { Row(Modifier.clickable { click() }, verticalAlignment = Alignment.CenterVertically) { AppIcon(icon, size = 19.dp, tint = ZeroInk); Spacer(Modifier.width(5.dp)); Text(text, color = ZeroInk, fontSize = 10.sp) } }
-@Composable private fun ServerCard(name: String, address: String, icon: Int, tags: String, click: () -> Unit) { Row(Modifier.fillMaxWidth().zeroSurface().clickable { click() }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) { Image(painterResource(icon), null, Modifier.size(49.dp).clip(CircleShape), contentScale = ContentScale.Crop); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text(name, color = ZeroInk, fontSize = 15.sp, fontWeight = FontWeight.Bold); Text(address, color = ZeroInk.copy(.72f), fontSize = 11.sp); Text(tags, color = ZeroInk.copy(.75f), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }; Text("● Online", color = Color(0xFF00A878), fontSize = 10.sp) } }
+@Composable private fun ServerCard(name: String, address: String, icon: Int, tags: String, click: () -> Unit) { Row(Modifier.fillMaxWidth().zeroSurface().clickable { click() }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) { Image(painterResource(icon), null, Modifier.size(49.dp).clip(CircleShape), contentScale = ContentScale.Crop); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text(name, color = ZeroInk, fontSize = 15.sp, fontWeight = FontWeight.Bold); Text(address, color = ZeroInk.copy(.72f), fontSize = 11.sp); Text(tags, color = ZeroInk.copy(.75f), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }; Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(7.dp).background(Color(0xFF00A878), CircleShape)); Spacer(Modifier.width(4.dp)); Text("Tap to play", color = ZeroInk.copy(.78f), fontSize = 9.sp) } } }
 private fun Modifier.zeroSurface() = clip(RoundedCornerShape(20.dp)).background(ZeroSoft.copy(.66f)).border(1.dp, ZeroLine, RoundedCornerShape(20.dp))

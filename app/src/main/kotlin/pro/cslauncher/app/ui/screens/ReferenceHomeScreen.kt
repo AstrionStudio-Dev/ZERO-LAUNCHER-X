@@ -1,5 +1,7 @@
 package pro.cslauncher.app.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,15 +24,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import com.zerolauncher.x.R
 import pro.cslauncher.app.ui.*
 import pro.cslauncher.app.ui.theme.AppIcon
 import pro.cslauncher.core.account.AccountType
 
-private val ZeroInk = Color(0xFF071B43)
-private val ZeroBlue = Color(0xFF147FEA)
-private val ZeroSoft = Color(0xFFF4F9FF)
-private val ZeroLine = Color(0xBFFFFFFF)
+private val ZeroInk = Color(0xFFF6F1FA)
+private val ZeroBlue = Color(0xFFB777FF)
+private val ZeroSoft = Color(0xFF211C2D)
+private val ZeroLine = Color(0x70FFFFFF)
 
 /** Functional recreation of the supplied Flex-style reference dashboard for ZERO Launcher X. */
 @Composable
@@ -45,17 +48,28 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
         if (account?.type == AccountType.OFFLINE) vm.skins.effectiveSlim(account.id) else false
     }
     val cape = if (account?.type == AccountType.OFFLINE) rememberOfflineCape(vm, account.id) else null
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFFE8F5FF), Color(0xFFA9D2FA), Color(0xFFDDEEFF)))) ) {
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.White.copy(.62f), Color.Transparent), radius = 1100f)))
-        Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            ZeroRail(tab = Tab.HOME, onTab = onTab, onOpen = onOpen)
+    val mediaScope = rememberCoroutineScope()
+    val pickBackground = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && profile != null) mediaScope.launch {
+            vm.importProfileImage(profile.id, pro.cslauncher.app.ui.media.ProfileMedia.Kind.BACKGROUND, uri)
+                .onSuccess { path -> vm.saveProfileLook(profile.id, profile.iconKey, profile.iconImage, path); vm.toast("Custom background applied") }
+                .onFailure { vm.toast(it.message ?: "Could not apply background") }
+        }
+    }
+    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF08070D), Color(0xFF241633), Color(0xFF0C1018))))) {
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0x554E2A73), Color.Transparent), radius = 1100f)))
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = maxWidth < 760.dp
+        Column(Modifier.fillMaxSize().verticalScroll(if (compact) androidx.compose.foundation.rememberScrollState() else androidx.compose.foundation.ScrollState(0))) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.zero_logo), "ZERO Launcher X", Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)))
+            Spacer(Modifier.width(10.dp)); Column { Text("ZERO LAUNCHER X", color = ZeroInk, fontSize = 18.sp, fontWeight = FontWeight.Black); Text("V5 · Java Edition · Premium", color = ZeroInk.copy(.68f), fontSize = 10.sp) }
+            Spacer(Modifier.width(18.dp)); Row(Modifier.weight(1f).height(44.dp).zeroSurface(), verticalAlignment = Alignment.CenterVertically) { AppIcon("search", 18.dp, ZeroInk.copy(.75f)); Spacer(Modifier.width(8.dp)); Text("Search mods, packs, servers...", color = ZeroInk.copy(.68f), fontSize = 12.sp, maxLines = 1); Spacer(Modifier.weight(1f)); Text("RAM: launcher", color = ZeroInk.copy(.78f), fontSize = 10.sp, modifier = Modifier.padding(end = 12.dp)) }
+            Spacer(Modifier.width(8.dp)); ZeroCircle("plus") { onTab(Tab.PROFILES) }; Spacer(Modifier.width(8.dp)); ZeroCircle("download") { pickBackground.launch(arrayOf("image/*", "video/mp4")) }; Spacer(Modifier.width(8.dp)); Row(Modifier.zeroSurface().clickable { onOpen(Overlay.Accounts) }.padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) { AppIcon("user", 20.dp, ZeroInk); Spacer(Modifier.width(6.dp)); Text(ui.activeAccount?.username ?: "Add account", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1.45f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("ZERO Launcher X", color = ZeroInk, fontSize = 27.sp, fontWeight = FontWeight.Black)
-                    Spacer(Modifier.width(14.dp)); ZeroPill("Home", ZeroBlue)
-                    Spacer(Modifier.weight(1f)); ZeroCircle("download") { onTab(Tab.SETTINGS) }
-                    Spacer(Modifier.width(10.dp)); ZeroCircle("star") { onTab(Tab.PARTNERS) }
-                }
+                GlassHeading("PRIMARY INSTANCE", "edit") { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }
                 Column(Modifier.padding(start = 8.dp, top = 15.dp)) {
                     Text("Welcome to", color = ZeroInk.copy(.82f), fontSize = 21.sp)
                     Text("ZERO Launcher X", color = ZeroInk, fontSize = 35.sp, fontWeight = FontWeight.Black)
@@ -70,7 +84,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
             }
             Column(Modifier.weight(1.05f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(220.dp).clip(RoundedCornerShape(30.dp)).background(Color.White.copy(.25f)).border(1.dp, ZeroLine, RoundedCornerShape(30.dp)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(220.dp).clip(RoundedCornerShape(30.dp)).background(Color.White.copy(.08f)).border(1.dp, ZeroLine, RoundedCornerShape(30.dp)), contentAlignment = Alignment.Center) {
                         SkinModel3D(skin, slim, Modifier.fillMaxSize().padding(14.dp), emote = PlayerEmote.IDLE, cape = cape, pitch = 0.18f)
                     }
                 }
@@ -95,6 +109,10 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
                 Box(Modifier.fillMaxWidth().height(105.dp).zeroSurface().background(Brush.horizontalGradient(listOf(Color(0xFF2B78C8), Color(0xFF67C8FF))), RoundedCornerShape(24.dp)).clickable { onOpen(Overlay.About) }.padding(18.dp)) { Column { Text("Join the ZERO community", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black); Text("Get updates, support, and more!", color = Color.White.copy(.9f), fontSize = 12.sp) } }
             }
         }
+        }
+        if (!compact) Spacer(Modifier.height(72.dp))
+        }
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).zeroSurface().padding(horizontal = 8.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { listOf(Tab.HOME, Tab.PROFILES, Tab.BROWSE, Tab.FRIENDS, Tab.SETTINGS).forEach { t -> Column(Modifier.width(66.dp).clip(RoundedCornerShape(20.dp)).background(if (t == Tab.HOME) ZeroBlue.copy(.42f) else Color.Transparent).clickable { onTab(t) }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) { AppIcon(t.icon, 18.dp, if (t == Tab.HOME) Color.White else ZeroInk.copy(.68f)); Text(if (t == Tab.PROFILES) "Instances" else t.label, color = ZeroInk, fontSize = 8.sp) } } }
     }
 }
 
@@ -105,3 +123,5 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
 @Composable private fun ZeroMini(icon: String, text: String, click: () -> Unit) { Row(Modifier.clickable { click() }, verticalAlignment = Alignment.CenterVertically) { AppIcon(icon, size = 19.dp, tint = ZeroInk); Spacer(Modifier.width(5.dp)); Text(text, color = ZeroInk, fontSize = 10.sp) } }
 @Composable private fun ServerCard(name: String, address: String, icon: Int, tags: String, click: () -> Unit) { Row(Modifier.fillMaxWidth().zeroSurface().clickable { click() }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) { Image(painterResource(icon), null, Modifier.size(49.dp).clip(CircleShape), contentScale = ContentScale.Crop); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Text(name, color = ZeroInk, fontSize = 15.sp, fontWeight = FontWeight.Bold); Text(address, color = ZeroInk.copy(.72f), fontSize = 11.sp); Text(tags, color = ZeroInk.copy(.75f), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }; Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(7.dp).background(Color(0xFF00A878), CircleShape)); Spacer(Modifier.width(4.dp)); Text("Tap to play", color = ZeroInk.copy(.78f), fontSize = 9.sp) } } }
 private fun Modifier.zeroSurface() = clip(RoundedCornerShape(20.dp)).background(ZeroSoft.copy(.66f)).border(1.dp, ZeroLine, RoundedCornerShape(20.dp))
+
+@Composable private fun GlassHeading(text: String, icon: String, click: () -> Unit) { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(text, color = ZeroInk.copy(.72f), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp); Spacer(Modifier.weight(1f)); ZeroCircle(icon, click = click) } }

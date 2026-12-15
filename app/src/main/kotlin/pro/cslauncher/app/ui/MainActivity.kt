@@ -57,6 +57,8 @@ enum class Tab(val label: String, val icon: String) {
 
 sealed class Overlay {
     data object Accounts : Overlay()
+    /** Open the existing profile creation dialog directly from Home actions. */
+    data object CreateProfile : Overlay()
     /** Dedicated create/sign-in page for one account type; Back returns to [Accounts]. */
     data class AddAccount(val kind: AccountKind) : Overlay()
     data object Logs : Overlay()
@@ -308,7 +310,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
             when (s) {
                 is Screen.T -> Box(Modifier.fillMaxSize()) {
                     when (s.tab) {
-                        Tab.HOME -> ReferenceHomeScreen(vm, onOpen = { overlay = it }, onTab = { tab = it })
+                        Tab.HOME -> ReferenceHomeScreen(vm, onOpen = { overlay = it }, onTab = { tab = it }, onDownloads = { downloadsOpen = !downloadsOpen })
                         Tab.PROFILES -> ProfilesScreen(vm, onEdit = { overlay = Overlay.EditProfile(it) }, onOpen = { overlay = it })
                         Tab.MANAGER -> ManagerScreen(vm, open = { overlay = Overlay.Content(it) }, browse = { tab = Tab.BROWSE })
                         Tab.BROWSE -> BrowseScreen(vm, onOpen = { overlay = it }, openSkins = browseSkins, onSkinsOpened = { browseSkins = false })
@@ -321,6 +323,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
                 }
                 is Screen.O -> when (val o = s.overlay) {
                     Overlay.Accounts -> AccountsScreen(vm, onBack = { overlay = null }, onAdd = { overlay = Overlay.AddAccount(it) })
+                    Overlay.CreateProfile -> CreateProfileDialog(vm, onDismiss = { overlay = null }, onOptiFine = { v -> overlay = Overlay.OptiFine(null, v) })
                     is Overlay.AddAccount -> AddAccountScreen(vm, o.kind, onBack = { overlay = Overlay.Accounts })
                     Overlay.Logs -> LogsScreen(vm, onBack = { overlay = null })
                     is Overlay.EditProfile -> ProfileEditorScreen(vm, o.id, onBack = { overlay = null })
@@ -398,7 +401,7 @@ fun LauncherApp(vm: LauncherViewModel, animatedBackground: Boolean = true, initi
                 Spacer(Modifier.width(6.dp))
                 AccountBubble(vm, ui.activeAccount, maxWidth = 150.dp) { overlay = Overlay.Accounts }
             }
-        } else {
+        } else if (overlay != null || tab != Tab.HOME) {
             DownloadWidget(vm, Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.safeDrawing).padding(8.dp), maxWidth = 180.dp, compact = true) { downloadsOpen = !downloadsOpen }
         }
 

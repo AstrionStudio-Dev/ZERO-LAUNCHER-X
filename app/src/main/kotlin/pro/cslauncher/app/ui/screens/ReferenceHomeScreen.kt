@@ -26,8 +26,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,6 +44,38 @@ private val ZeroInk = Color(0xFFF6F1FA)
 private val ZeroBlue = Color(0xFFB777FF)
 private val ZeroSoft = Color(0xFF211C2D)
 private val ZeroLine = Color(0x70FFFFFF)
+
+private data class HomeLayoutSpec(
+    val width: Dp,
+    val height: Dp,
+    val compact: Boolean,
+    val stacked: Boolean,
+    val shortLandscape: Boolean,
+    val sidePadding: Dp,
+    val gap: Dp,
+    val dockClearance: Dp,
+    val centerHeight: Dp,
+    val cardHeight: Dp,
+)
+
+private fun homeLayoutSpec(width: Dp, height: Dp, density: Float, orientation: Int): HomeLayoutSpec {
+    // BoxWithConstraints already represents the post-inset content area. Keep the density in the
+    // calculation so changes to display scaling re-evaluate the same physical window correctly.
+    val widthPx = width.value * density
+    val heightPx = height.value * density
+    val compact = width < 480.dp
+    val shortLandscape = orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE && height < 520.dp
+    val stacked = width < 720.dp || shortLandscape
+    val side = (width * 0.022f).coerceIn(12.dp, 28.dp)
+    val gap = (width * 0.014f).coerceIn(8.dp, 20.dp)
+    val dock = if (stacked) 92.dp else (height * 0.105f).coerceIn(82.dp, 108.dp)
+    val center = (height * if (compact) 0.42f else 0.52f).coerceIn(220.dp, 430.dp)
+    val cards = (width * if (compact) 0.18f else 0.062f).coerceIn(60.dp, 74.dp)
+    // Referencing both pixel dimensions prevents a configuration change that only updates the
+    // physical display size from being treated as the same layout by Compose.
+    if (widthPx < 0f || heightPx < 0f) return HomeLayoutSpec(width, height, compact, stacked, shortLandscape, side, gap, dock, center, cards)
+    return HomeLayoutSpec(width, height, compact, stacked, shortLandscape, side, gap, dock, center, cards)
+}
 
 /** Functional recreation of the supplied Flex-style reference dashboard for ZERO Launcher X. */
 @Composable
@@ -156,21 +191,26 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxWidth < 760.dp
+        val configuration = LocalConfiguration.current
+        val density = LocalDensity.current.density
+        val layout = remember(maxWidth, maxHeight, density, configuration.orientation) {
+            homeLayoutSpec(maxWidth, maxHeight, density, configuration.orientation)
+        }
+        val compact = layout.compact
         Column(Modifier.fillMaxSize().then(if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
             HomeV5Header(vm, account, onOpen, onTab, compact, onBackground = { pickBackground.launch(arrayOf("image/*", "video/mp4")) })
-            if (compact) {
-                Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).padding(bottom = 92.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeV5Primary(profile, state, onEdit = { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }, onPlay = vm::primaryAction)
-                    HomeV5Center(profile, skin, slim, cape, selectedEmote, onTab, onOpen, vm::primaryAction, state, compact = true, onCharacterClick = { showEmotes = true }, onEmotes = { showEmotes = true }, onWallpaper = { pickBackground.launch(arrayOf("image/*", "video/mp4")) })
-                    HomeV5Features(onOpen, onTab)
+            if (layout.stacked) {
+                Column(Modifier.padding(horizontal = layout.sidePadding, vertical = layout.gap).padding(bottom = layout.dockClearance), verticalArrangement = Arrangement.spacedBy(layout.gap)) {
+                    HomeV5Primary(profile, state, layout, onEdit = { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }, onPlay = vm::primaryAction)
+                    HomeV5Center(profile, skin, slim, cape, selectedEmote, layout, onTab, onOpen, vm::primaryAction, state, compact = true, onCharacterClick = { showEmotes = true }, onEmotes = { showEmotes = true }, onWallpaper = { pickBackground.launch(arrayOf("image/*", "video/mp4")) })
+                    HomeV5Features(onOpen, onTab, layout)
                     HomeV5AccountCard(vm, account, onOpen, Modifier.fillMaxWidth())
                 }
             } else {
-                Row(Modifier.weight(1f).fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 92.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-                    HomeV5Primary(profile, state, Modifier.weight(.9f), onEdit = { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }, onPlay = vm::primaryAction)
-                    HomeV5Center(profile, skin, slim, cape, selectedEmote, onTab, onOpen, vm::primaryAction, state, Modifier.weight(1.15f), compact = false, onCharacterClick = { showEmotes = true }, onEmotes = { showEmotes = true }, onWallpaper = { pickBackground.launch(arrayOf("image/*", "video/mp4")) })
-                    HomeV5Features(onOpen, onTab, Modifier.weight(1.05f))
+                Row(Modifier.weight(1f).fillMaxWidth().padding(start = layout.sidePadding, end = layout.sidePadding, top = layout.gap, bottom = layout.dockClearance), horizontalArrangement = Arrangement.spacedBy(layout.gap), verticalAlignment = Alignment.Top) {
+                    HomeV5Primary(profile, state, layout, Modifier.weight(.9f), onEdit = { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }, onPlay = vm::primaryAction)
+                    HomeV5Center(profile, skin, slim, cape, selectedEmote, layout, onTab, onOpen, vm::primaryAction, state, Modifier.weight(1.15f), compact = false, onCharacterClick = { showEmotes = true }, onEmotes = { showEmotes = true }, onWallpaper = { pickBackground.launch(arrayOf("image/*", "video/mp4")) })
+                    HomeV5Features(onOpen, onTab, layout, Modifier.weight(1.05f))
                 }
             }
         }
@@ -207,8 +247,9 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
     }
 }
 
-@Composable private fun HomeV5Primary(profile: pro.cslauncher.core.profile.Profile?, state: PlayState, modifier: Modifier = Modifier, onEdit: () -> Unit, onPlay: () -> Unit) {
-    GlassCard(modifier.heightIn(min = 340.dp, max = 620.dp), strong = true, shape = RoundedCornerShape(24.dp), padding = 16.dp) {
+@Composable private fun HomeV5Primary(profile: pro.cslauncher.core.profile.Profile?, state: PlayState, layout: HomeLayoutSpec, modifier: Modifier = Modifier, onEdit: () -> Unit, onPlay: () -> Unit) {
+    val heightModifier = if (layout.stacked) Modifier.heightIn(min = 340.dp, max = 560.dp) else Modifier.fillMaxHeight()
+    GlassCard(modifier.then(heightModifier), strong = true, shape = RoundedCornerShape(24.dp), padding = 16.dp) {
         Column(Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically) { Text("PRIMARY INSTANCE", color = ZeroInk.copy(.72f), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp); Spacer(Modifier.weight(1f)); GlassIconButton("edit", "Edit instance", onEdit, size = 40.dp) }
             Spacer(Modifier.height(16.dp)); ArtSlot(70.dp) { ArtIcon(profile?.iconKey ?: "grass", size = 48.dp) }
@@ -222,9 +263,9 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
     }
 }
 
-@Composable private fun HomeV5Center(profile: pro.cslauncher.core.profile.Profile?, skin: ImageBitmap?, slim: Boolean, cape: ImageBitmap?, emote: PlayerEmote, onTab: (Tab) -> Unit, onOpen: (Overlay) -> Unit, onPlay: () -> Unit, state: PlayState, modifier: Modifier = Modifier, compact: Boolean, onCharacterClick: () -> Unit, onEmotes: () -> Unit, onWallpaper: () -> Unit) {
-    Column((if (compact) modifier.height(390.dp) else modifier.fillMaxHeight()), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box((if (compact) Modifier.height(225.dp) else Modifier.weight(1f)).fillMaxWidth().clip(RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
+@Composable private fun HomeV5Center(profile: pro.cslauncher.core.profile.Profile?, skin: ImageBitmap?, slim: Boolean, cape: ImageBitmap?, emote: PlayerEmote, layout: HomeLayoutSpec, onTab: (Tab) -> Unit, onOpen: (Overlay) -> Unit, onPlay: () -> Unit, state: PlayState, modifier: Modifier = Modifier, compact: Boolean, onCharacterClick: () -> Unit, onEmotes: () -> Unit, onWallpaper: () -> Unit) {
+    Column((if (compact) modifier.height(layout.centerHeight + 144.dp) else modifier.fillMaxHeight()), verticalArrangement = Arrangement.spacedBy(layout.gap), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box((if (compact) Modifier.height(layout.centerHeight) else Modifier.weight(1f)).fillMaxWidth().clip(RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
             SkinModel3D(skin, slim, Modifier.fillMaxSize().padding(4.dp).clickable { onCharacterClick() }, emote = emote, cape = cape, pitch = .12f, interactive = !compact, animate = true)
         }
         GlassCard(Modifier.fillMaxWidth().height(72.dp).clickable { onTab(Tab.PROFILES) }, strong = false, shape = RoundedCornerShape(18.dp), padding = 0.dp) {
@@ -243,22 +284,23 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
     }
 }
 
-@Composable private fun HomeV5Features(onOpen: (Overlay) -> Unit, onTab: (Tab) -> Unit, modifier: Modifier = Modifier) {
+@Composable private fun HomeV5Features(onOpen: (Overlay) -> Unit, onTab: (Tab) -> Unit, layout: HomeLayoutSpec, modifier: Modifier = Modifier) {
     val features = listOf(
         Triple("puzzle", "Mods", { onOpen(Overlay.Content(ContentSection.MODS)) }), Triple("palette", "Packs", { onOpen(Overlay.Content(ContentSection.RESOURCE_PACKS)) }),
         Triple("world", "Worlds", { onOpen(Overlay.Worlds) }), Triple("gamepad", "Controls", { onOpen(Overlay.Controls) }),
         Triple("download", "Control packs", { onOpen(Overlay.ControlsBrowser) }), Triple("bolt", "OptiFine", { onOpen(Overlay.OptiFine(null)) }),
         Triple("video", "Videos", { onOpen(Overlay.Content(ContentSection.RECORDINGS)) }), Triple("image", "Shots", { onOpen(Overlay.Content(ContentSection.SCREENSHOTS)) })
     )
-    Column(modifier.heightIn(min = 410.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val scrollable = layout.height < 600.dp
+    Column(modifier.heightIn(min = 410.dp).then(if (scrollable && !layout.stacked) Modifier.verticalScroll(rememberScrollState()) else Modifier), verticalArrangement = Arrangement.spacedBy(layout.gap)) {
         Row(verticalAlignment = Alignment.CenterVertically) { Text("FEATURE CARDS", color = ZeroInk.copy(.72f), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp); Spacer(Modifier.weight(1f)); Text("See all ›", color = ZeroBlue, fontSize = 11.sp, modifier = Modifier.clickable { onTab(Tab.MANAGER) }) }
-        features.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) { pair.forEach { (icon, label, action) -> HomeV5FeatureButton(icon, label, action, Modifier.weight(1f)) } } }
-        HomeV5FeatureButton("file", "Logs", { onOpen(Overlay.Logs) }, Modifier.fillMaxWidth())
+        features.chunked(2).forEach { pair -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(layout.gap)) { pair.forEach { (icon, label, action) -> HomeV5FeatureButton(icon, label, action, Modifier.weight(1f), layout.cardHeight) } } }
+        HomeV5FeatureButton("file", "Logs", { onOpen(Overlay.Logs) }, Modifier.fillMaxWidth(), layout.cardHeight)
     }
 }
 
-@Composable private fun HomeV5FeatureButton(icon: String, label: String, click: () -> Unit, modifier: Modifier) {
-    GlassCard(modifier.height(66.dp).clickable { click() }, strong = true, shape = RoundedCornerShape(18.dp), padding = 12.dp) {
+@Composable private fun HomeV5FeatureButton(icon: String, label: String, click: () -> Unit, modifier: Modifier, height: Dp) {
+    GlassCard(modifier.height(height).clickable { click() }, strong = true, shape = RoundedCornerShape(18.dp), padding = 12.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) { AppIcon(icon, size = 25.dp, tint = ZeroInk); Spacer(Modifier.width(12.dp)); Text(label, color = ZeroInk, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
     }
 }

@@ -38,6 +38,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import android.content.ClipData
+import android.content.ClipboardManager
 import pro.cslauncher.app.ui.screens.ChoiceRow
 import pro.cslauncher.app.ui.screens.InfoRow
 import pro.cslauncher.app.ui.screens.SliderRow
@@ -96,13 +98,13 @@ enum class GameMenuTab(val label: String, val icon: String) {
     HOSTING("World Host", "broadcast"),
     CONTENT("Content", "download"),
     FRIENDS("Friends", "group"),
-    CONTROLS("Controls", "settings"),
+    CONTROLS("Tune", "settings"),
     LOG("Log", "terminal"),
-    INFO("Stats", "chart")
+    INFO("Info", "chart")
 }
 
-/** Tabs shown in the top bar (the log opens from the header, not as a tab). */
-private val menuTabs = listOf(GameMenuTab.QUICK, GameMenuTab.HOSTING, GameMenuTab.FRIENDS, GameMenuTab.CONTROLS, GameMenuTab.CONTENT, GameMenuTab.INFO)
+/** The four primary tabs mirror the supplied in-game menu reference. */
+private val menuTabs = listOf(GameMenuTab.QUICK, GameMenuTab.CONTROLS, GameMenuTab.LOG, GameMenuTab.INFO)
 
 /**
  * In-game menu: one calm glass panel with the CS Launcher X mark, a single row of tabs and a clear Resume footer.
@@ -112,9 +114,9 @@ private val menuTabs = listOf(GameMenuTab.QUICK, GameMenuTab.HOSTING, GameMenuTa
 fun GameMenu(host: GameMenuHost, open: Boolean, initialTab: GameMenuTab = GameMenuTab.QUICK) {
     val reduce = LocalReduceMotion.current || LocalInspectionMode.current
     val p = LocalPalette.current
-    var tab by remember { mutableStateOf(if (initialTab == GameMenuTab.LOG) GameMenuTab.QUICK else initialTab) }
+    var tab by remember { mutableStateOf(initialTab) }
     LaunchedEffect(open, initialTab) {
-        if (open && initialTab != GameMenuTab.LOG) tab = initialTab
+        if (open) tab = initialTab
     }
     var stats by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     LaunchedEffect(open) {
@@ -141,7 +143,8 @@ fun GameMenu(host: GameMenuHost, open: Boolean, initialTab: GameMenuTab = GameMe
 
     val cfg = LocalConfiguration.current
     val compact = cfg.screenHeightDp < 380 || cfg.screenWidthDp < 700
-    val wide = cfg.screenWidthDp >= 560
+    // Landscape phone panels use the reference's compact horizontal tabs; reserve the side rail for wide tablets.
+    val wide = cfg.screenWidthDp >= 980
     val panelW = minOf(900, (cfg.screenWidthDp * 0.96f).toInt()).coerceAtLeast(1).dp
     val fps = stats.firstOrNull { it.first == "Frame rate" }?.second
     val fpsN = fps?.substringBefore(' ')?.toIntOrNull()
@@ -170,8 +173,8 @@ fun GameMenu(host: GameMenuHost, open: Boolean, initialTab: GameMenuTab = GameMe
                 .width(panelW)
                 .fillMaxHeight(if (compact) 0.97f else 0.92f)
                 .clip(RoundedCornerShape(22.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFA182B35), Color(0xFA0B1822))))
-                .border(1.dp, Color(0x357FD7B0), RoundedCornerShape(22.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xF21D1E22), Color(0xF218191D))))
+                .border(1.dp, Color(0xFF34363B), RoundedCornerShape(22.dp))
                 .clickable(remember { MutableInteractionSource() }, null) {}
                 .padding(if (compact) 12.dp else 16.dp)
         ) {
@@ -188,7 +191,7 @@ fun GameMenu(host: GameMenuHost, open: Boolean, initialTab: GameMenuTab = GameMe
                     .border(1.dp, Color(0x16FFFFFF), RoundedCornerShape(16.dp)).padding(6.dp)) {
                     // Only the active content is composed, avoiding overlapping heavy game surfaces.
                     when (tab) {
-                        GameMenuTab.QUICK -> QuickTab(host) { if (it == GameMenuTab.LOG) host.openLog() else tab = it }
+                        GameMenuTab.QUICK -> QuickTab(host, onSelect = { tab = it }, onQuit = host::quitGame, onForceStop = { confirmStop = true })
                         GameMenuTab.HOSTING -> if (open) {
                             val ctx = LocalContext.current
                             pro.cslauncher.app.friends.WorldHostView(inGame = true,
@@ -205,27 +208,9 @@ fun GameMenu(host: GameMenuHost, open: Boolean, initialTab: GameMenuTab = GameMe
                         } else Box(Modifier.fillMaxSize())
                         GameMenuTab.CONTROLS -> ControlsTab(host)
                         GameMenuTab.INFO -> InfoTab(host, stats)
-                        GameMenuTab.LOG -> QuickTab(host) { if (it == GameMenuTab.LOG) host.openLog() else tab = it }
+                        GameMenuTab.LOG -> InGameLogTab(host)
                     }
                 }
-            }
-
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlassButton(
-                    "Resume", { host.closeMenu() }, Modifier.weight(1f),
-                    style = GlassStyle.PRIMARY, icon = "play",
-                    height = if (compact) 38.dp else 42.dp, fontSize = 12.sp,
-                )
-                GlassButton(
-                    "Quit", { host.quitGame() },
-                    icon = "logout", height = if (compact) 38.dp else 42.dp, fontSize = 11.sp,
-                )
-                GlassButton(
-                    "Force stop", { confirmStop = true },
-                    style = GlassStyle.DANGER, icon = "stop",
-                    height = if (compact) 38.dp else 42.dp, fontSize = 11.sp,
-                )
             }
         }
     }
@@ -250,18 +235,9 @@ fun GameMenu(host: GameMenuHost, open: Boolean, initialTab: GameMenuTab = GameMe
 @Composable
 private fun MenuHeader(host: GameMenuHost, fps: String?, fpsN: Int?, ram: String?, compact: Boolean) {
     val p = LocalPalette.current
-    val status = when {
-        host.recording() && host.recordingPaused() -> "Recording paused"
-        host.recording() -> "Recording gameplay"
-        else -> host.playerName()?.takeIf { it.isNotBlank() }?.let { "Playing as $it" } ?: "Game paused"
-    }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        CsMenuLogo(if (compact) 34.dp else 38.dp)
+        Text("Paused", color = p.text, fontWeight = FontWeight.Bold, fontSize = if (compact) 15.sp else 16.sp, maxLines = 1)
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text("Game menu", color = p.text, fontWeight = FontWeight.Bold, fontSize = if (compact) 15.sp else 16.sp, lineHeight = 18.sp, maxLines = 1)
-            Text(status, color = p.textMuted, fontSize = 9.5.sp, lineHeight = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
         fps?.let {
             LiveStat(it.replace(" FPS", ""), "FPS", when {
                 fpsN == null -> p.textSecondary
@@ -270,14 +246,16 @@ private fun MenuHeader(host: GameMenuHost, fps: String?, fpsN: Int?, ram: String
                 else -> p.danger
             })
         }
-        if (ram != null && !compact) {
+        if (ram != null) {
             Spacer(Modifier.width(6.dp))
             LiveStat(ram.replace(" MB", ""), "MB", p.textSecondary)
         }
-        Spacer(Modifier.width(8.dp))
-        GlassIconButton("terminal", "Open game log", { host.openLog() }, size = if (compact) 32.dp else 34.dp)
-        Spacer(Modifier.width(6.dp))
-        GlassIconButton("close", "Resume game", { host.closeMenu() }, size = if (compact) 32.dp else 34.dp)
+        if (host.recording()) {
+            Spacer(Modifier.width(6.dp))
+            LiveStat("●", "REC", p.danger)
+        }
+        Spacer(Modifier.weight(1f))
+        GlassButton("Resume", { host.closeMenu() }, style = GlassStyle.PRIMARY, icon = "play", height = if (compact) 34.dp else 38.dp, fontSize = 11.sp)
     }
 }
 
@@ -336,7 +314,7 @@ private fun MenuTabBar(selected: GameMenuTab, compact: Boolean, onSelect: (GameM
             val sel = t == selected
             val k by animateFloatAsState(if (sel) 1f else 0f, if (reduce) snap() else tween(180), label = "menuTab")
             Row(
-                Modifier.width(if (t == GameMenuTab.HOSTING) 104.dp else 86.dp).height(if (compact) 32.dp else 36.dp)
+                Modifier.width(86.dp).height(if (compact) 32.dp else 36.dp)
                     .clip(PillShape)
                     .background(lerp(Color.Transparent, p.accent.copy(alpha = 0.17f), k))
                     .border(1.dp, lerp(Color.Transparent, p.accent.copy(alpha = 0.48f), k), PillShape)
@@ -360,8 +338,7 @@ private fun MenuTabBar(selected: GameMenuTab, compact: Boolean, onSelect: (GameM
 }
 
 @Composable
-private fun QuickTab(host: GameMenuHost, goTo: (GameMenuTab) -> Unit) {
-    val p = LocalPalette.current
+private fun QuickTab(host: GameMenuHost, onSelect: (GameMenuTab) -> Unit, onQuit: () -> Unit, onForceStop: () -> Unit) {
     val s by host.settings
     val virtual = s.cursor.mode == CursorMode.TOUCHPAD
     val hidden = host.controlsHidden()
@@ -371,41 +348,27 @@ private fun QuickTab(host: GameMenuHost, goTo: (GameMenuTab) -> Unit) {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
+        MenuSectionLabel("GAME")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MenuControlTile("camera", "Screenshot", { key(Glfw.KEY_F2) }, Modifier.width(112.dp))
+        }
+        MenuSectionLabel("CONTROLS")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            MenuControlTile("mouse", if (virtual) "Mouse ON" else "Mouse OFF", { host.applySettings(s.copy(cursor = s.cursor.withVirtualMouse(!virtual))) }, Modifier.weight(1f), active = virtual)
+            MenuControlTile("eye", if (hidden) "Show UI" else "Hide UI", host::toggleControls, Modifier.weight(1f), active = hidden)
+            MenuControlTile("keyboard", "Keyboard", { host.closeMenu(); host.showKeyboard() }, Modifier.weight(1f))
+            MenuControlTile("edit", "Edit", { host.closeMenu(); host.editControls() }, Modifier.weight(1f))
+            MenuControlTile("settings", "Tune", { onSelect(GameMenuTab.CONTROLS) }, Modifier.weight(1f))
+        }
+        LayoutGroup(host, compact = true)
+
+        // Keep the launcher-specific game tools available below the reference controls.
+        MenuSectionLabel("GAME TOOLS")
         InGameActionCard("broadcast", "World Host",
             when { world.published -> "Live · ${world.guestCount} guest(s)"; world.port > 0 -> "LAN ready · tap to host"; else -> "Open a world to LAN first" },
-            { goTo(GameMenuTab.HOSTING) }, Modifier.fillMaxWidth(), active = world.published || world.port > 0)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            InGameActionCard(
-                "mouse",
-                if (virtual) "Virtual mouse" else "Direct touch",
-                if (virtual) "On · slide to look" else "Off · tap where you aim",
-                { host.applySettings(s.copy(cursor = s.cursor.withVirtualMouse(!virtual))) },
-                Modifier.weight(1f), active = virtual,
-            )
-            InGameActionCard(
-                "eye",
-                if (hidden) "Show controls" else "Hide controls",
-                if (hidden) "Overlay is hidden" else "Overlay is visible",
-                { host.toggleControls() },
-                Modifier.weight(1f), active = hidden,
-            )
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            InGameActionCard("keyboard", "Keyboard", "Type in the game", { host.closeMenu(); host.showKeyboard() }, Modifier.weight(1f))
-            InGameActionCard("edit", "Edit keys", "Touch layout editor", { host.closeMenu(); host.editControls() }, Modifier.weight(1f))
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            InGameActionCard("camera", "Screenshot", "Save to gallery", { key(Glfw.KEY_F2) }, Modifier.weight(1f))
-            InGameActionCard(
-                "record",
-                if (rec) "Stop recording" else "Record",
-                if (rec) if (host.recordingPaused()) "Paused" else "Recording now" else "Capture gameplay",
-                { host.closeMenu(); host.toggleRecording() },
-                Modifier.weight(1f), active = rec, danger = rec,
-            )
-        }
+            { onSelect(GameMenuTab.HOSTING) }, Modifier.fillMaxWidth(), active = world.published || world.port > 0)
         if (rec) {
             GlassButton(
                 if (host.recordingPaused()) "Resume recording" else "Pause recording",
@@ -414,22 +377,39 @@ private fun QuickTab(host: GameMenuHost, goTo: (GameMenuTab) -> Unit) {
                 height = 34.dp, fontSize = 10.5.sp,
             )
         }
-
-        Text("EXPLORE", color = p.textMuted, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 0.8.sp, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            InGameActionCard("settings", "Controls", "Layout & sensitivity", { goTo(GameMenuTab.CONTROLS) }, Modifier.weight(1f))
-            InGameActionCard("download", "Content", "Packs & worlds", { goTo(GameMenuTab.CONTENT) }, Modifier.weight(1f))
+            InGameActionCard("record", if (rec) "Stop recording" else "Record", if (rec && host.recordingPaused()) "Paused" else "Capture gameplay",
+                { host.closeMenu(); host.toggleRecording() }, Modifier.weight(1f), active = rec, danger = rec)
+            InGameActionCard("download", "Content", "Packs & worlds", { onSelect(GameMenuTab.CONTENT) }, Modifier.weight(1f))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            InGameActionCard("group", "Friends", "Host & invites", { goTo(GameMenuTab.FRIENDS) }, Modifier.weight(1f))
-            InGameActionCard("chart", "Performance", "FPS & memory", { goTo(GameMenuTab.INFO) }, Modifier.weight(1f))
+            InGameActionCard("group", "Friends", "Host & invites", { onSelect(GameMenuTab.FRIENDS) }, Modifier.weight(1f))
+            InGameActionCard("logout", "Quit", "Return to launcher", onQuit, Modifier.weight(1f))
         }
-        Spacer(Modifier.height(2.dp))
+        GlassButton("Force stop game", onForceStop, Modifier.fillMaxWidth(), style = GlassStyle.DANGER, icon = "stop", height = 34.dp, fontSize = 10.5.sp)
     }
 }
 
 @Composable
-private fun LayoutGroup(host: GameMenuHost) {
+private fun MenuSectionLabel(label: String) {
+    Text(label, color = LocalPalette.current.textMuted, fontWeight = FontWeight.Bold, fontSize = 9.sp,
+        letterSpacing = 0.8.sp, modifier = Modifier.padding(start = 4.dp, top = 3.dp))
+}
+
+@Composable
+private fun MenuControlTile(icon: String, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, active: Boolean = false) {
+    val p = LocalPalette.current
+    GlassCard(modifier.height(60.dp), selected = active, padding = 5.dp, onClick = onClick) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            AppIcon(icon, size = 18.dp, tint = if (active) p.accent else p.text)
+            Spacer(Modifier.height(3.dp))
+            Text(label, color = p.textSecondary, fontSize = 8.5.sp, lineHeight = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun LayoutGroup(host: GameMenuHost, compact: Boolean = false) {
     val p = LocalPalette.current
     var layouts by remember { mutableStateOf<List<ControlLayout>>(emptyList()) }
     var layoutId by remember { mutableStateOf(host.currentLayoutId()) }
@@ -439,7 +419,22 @@ private fun LayoutGroup(host: GameMenuHost) {
         if (data != null) { layouts = data.first; defaultId = data.second }
     }
     if (layouts.isEmpty()) return
-    InGameGroup("Touch layout", "gamepad") {
+    if (compact) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Layout", color = p.textSecondary, fontSize = 9.sp)
+            GlassSegmented(
+                layouts.map { it.id }, layoutId,
+                { id ->
+                    val layout = layouts.firstOrNull { it.id == id }
+                    if (id == defaultId) "${layout?.name?.takeIf { it != "CS Touch" } ?: "Default Touch"} ★" else layout?.name ?: id
+                },
+                { id -> layoutId = id; host.switchLayout(id) },
+                modifier = Modifier.weight(1f), height = 30.dp,
+            )
+            if (layoutId == defaultId) Text("★ Default", color = p.accent, fontWeight = FontWeight.Bold, fontSize = 8.5.sp)
+            else GlassButton("Set default", { host.setDefaultLayout(layoutId); defaultId = layoutId }, icon = "check", height = 27.dp, fontSize = 8.sp)
+        }
+    } else InGameGroup("Touch layout", "gamepad") {
         Text("Current layout", color = p.textMuted, fontSize = 9.sp, lineHeight = 11.sp)
         Spacer(Modifier.height(6.dp))
         GlassSegmented(
@@ -536,13 +531,14 @@ private fun ControlsTab(host: GameMenuHost) {
     fun touch(f: (TouchSettings) -> TouchSettings) = host.applySettings(s.copy(touch = f(t)))
     fun cur(f: (CursorSettings) -> CursorSettings) = host.applySettings(s.copy(cursor = f(c)))
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        LayoutGroup(host)
-        InGameGroup("Display", "chart") { ResolutionQuickRow(host) }
         InGameGroup("Mouse & touch", "mouse") {
             SwitchRow("Virtual mouse", "Slide to move the pointer, tap to click, two-finger scroll", c.mode == CursorMode.TOUCHPAD) { v -> cur { it.withVirtualMouse(v) } }
+            SwitchRow("Show pointer on touch", "Show the game's cursor during direct touch", c.followGameCursor) { v -> cur { it.copy(followGameCursor = v) } }
             SliderRow("Pointer speed", c.sensitivity, 0.3f..3f, format = { "%.1f×".format(it) }) { v -> cur { it.copy(sensitivity = v) } }
             SliderRow("Pointer size", c.sizeDp, 12f..40f, format = { "${it.toInt()} dp" }) { v -> cur { it.copy(sizeDp = v) } }
         }
+        LayoutGroup(host)
+        InGameGroup("Display", "chart") { ResolutionQuickRow(host) }
         InGameGroup("Camera", "eye") {
             SliderRow("Look sensitivity", t.lookSensitivityX, 0.2f..3f, format = { "%.1f×".format(it) }) { v -> touch { it.copy(lookSensitivityX = v, lookSensitivityY = v) } }
             SwitchRow("Invert vertical look", null, t.invertY) { v -> touch { it.copy(invertY = v) } }
@@ -598,24 +594,76 @@ internal fun tailLines(f: File, maxBytes: Int): List<String> {
 @Composable
 private fun InfoTab(host: GameMenuHost, stats: List<Pair<String, String>>) {
     val p = LocalPalette.current
-    val info = stats
-    val fps = info.firstOrNull { it.first == "Frame rate" }?.second
-    val ram = info.firstOrNull { it.first == "Game process memory" }?.second
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatHero("Frame rate", fps ?: "—", Modifier.weight(1f), accent = true)
-            StatHero("Memory", ram ?: "—", Modifier.weight(1f))
+        val shown = stats.ifEmpty {
+            listOf("Frame rate" to "—", "Game process memory" to "—", "Device memory free" to "—", "Renderer" to "—", "Java" to "—", "Render resolution" to "—")
         }
-        InGameGroup("Session", "info") {
-            info.filterNot { it.first == "Frame rate" || it.first == "Game process memory" }.forEach { (k, v) ->
-                InfoRow(k, v)
+        shown.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                pair.forEach { (label, value) ->
+                    StatHero(label, value, Modifier.weight(1f), accent = label == "Frame rate")
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
         Text(
-            "Frame rate and memory update every second while this menu is open.",
+            "Frame rate counts frames presented in the last second. Updated every second while this menu is open.",
             color = p.textMuted, fontSize = 9.sp, lineHeight = 12.sp,
         )
         Spacer(Modifier.height(2.dp))
+    }
+}
+
+@Composable
+private fun InGameLogTab(host: GameMenuHost) {
+    val p = LocalPalette.current
+    val ctx = LocalContext.current
+    var renderer by remember { mutableStateOf(false) }
+    var follow by remember { mutableStateOf(true) }
+    var problemsOnly by remember { mutableStateOf(false) }
+    var lines by remember { mutableStateOf<List<String>>(emptyList()) }
+    val scroll = rememberScrollState()
+    val sourceFile = if (renderer) host.rendererLog else host.gameLog
+    LaunchedEffect(sourceFile) {
+        while (isActive) {
+            lines = withContext(Dispatchers.IO) { sourceFile?.let { tailLines(it, 160 * 1024) }.orEmpty() }
+            delay(700)
+        }
+    }
+    val visible = remember(lines, problemsOnly) { if (problemsOnly) lines.filter { isLogError(it) || isLogWarn(it) } else lines }
+    LaunchedEffect(visible.size, follow) { if (follow && visible.isNotEmpty()) scroll.animateScrollTo(scroll.maxValue) }
+
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        GlassSegmented(
+            listOf("Game", "Renderer"), if (renderer) "Renderer" else "Game", { it },
+            { renderer = it == "Renderer" },
+            enabled = { it == "Game" || host.rendererLog != null }, height = 30.dp,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlassButton(if (problemsOnly) "Problems" else "All lines", { problemsOnly = !problemsOnly },
+                style = if (problemsOnly) GlassStyle.SELECTED else GlassStyle.GLASS, icon = "warning", height = 30.dp, fontSize = 9.sp)
+            GlassButton(if (follow) "Follow" else "Paused", { follow = !follow },
+                style = if (follow) GlassStyle.SELECTED else GlassStyle.GLASS, icon = if (follow) "play" else "pause", height = 30.dp, fontSize = 9.sp)
+            GlassButton("Copy", {
+                ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Game log", visible.joinToString("\n")))
+                android.widget.Toast.makeText(ctx, "Copied ${visible.size} lines", android.widget.Toast.LENGTH_SHORT).show()
+            }, icon = "list", height = 30.dp, fontSize = 9.sp)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(15.dp))
+            .background(Color(0xF2131417)).border(1.dp, Color(0xFF383A3E), RoundedCornerShape(15.dp))
+            .verticalScroll(scroll).padding(10.dp)) {
+            if (visible.isEmpty()) {
+                Text(if (problemsOnly && lines.isNotEmpty()) "No matching lines" else "No log yet", color = p.textMuted,
+                    fontSize = 11.sp, modifier = Modifier.align(Alignment.Center))
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    visible.forEach { line ->
+                        Text(line, color = when { isLogError(line) -> p.danger; isLogWarn(line) -> p.warning; else -> p.textSecondary },
+                            fontSize = 9.sp, lineHeight = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+                    }
+                }
+            }
+        }
     }
 }
 

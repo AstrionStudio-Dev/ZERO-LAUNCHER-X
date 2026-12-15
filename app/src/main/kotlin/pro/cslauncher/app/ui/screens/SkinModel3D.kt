@@ -55,6 +55,7 @@ internal fun SkinModel3D(
     tilt: Offset = Offset.Zero,
     pitch: Float = .14f,
     interactive: Boolean = true,
+    animate: Boolean = true,
     launchingAura: Boolean = false,
     downloadingActive: Boolean = false,
     downloadFraction: Float? = null,
@@ -94,7 +95,8 @@ internal fun SkinModel3D(
     val reduce = LocalReduceMotion.current || LocalInspectionMode.current
     var phase by remember { mutableFloatStateOf(0f) }
     val currentEmote by rememberUpdatedState(emote)
-    if (!reduce) {
+    val animateFrame = !reduce && animate
+    if (animateFrame) {
         LaunchedEffect(Unit) {
             var lastNs = 0L
             while (isActive) {
@@ -119,7 +121,7 @@ internal fun SkinModel3D(
     } else modifier
 
     Canvas(dragMod) {
-        val yaw = -0.22f + dragYaw + (if (reduce) 0f else sin(phase) * 0.06f) + tilt.x * .24f
+        val yaw = -0.22f + dragYaw + (if (animateFrame) sin(phase) * 0.06f else 0f) + tilt.x * .24f
         val faces = skinFaces3D(yaw, pitch, phase, effectiveSlim, bitmap.height >= 64, emote, capeBitmap != null)
         val scale = minOf(size.width / 31f, size.height / 41f)
         val cx = size.width / 2f

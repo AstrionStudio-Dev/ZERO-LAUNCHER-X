@@ -158,7 +158,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxWidth < 760.dp
         Column(Modifier.fillMaxSize().then(if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
-            HomeV5Header(account, onOpen, onTab, compact, onBackground = { pickBackground.launch(arrayOf("image/*", "video/mp4")) })
+            HomeV5Header(vm, account, onOpen, onTab, compact, onBackground = { pickBackground.launch(arrayOf("image/*", "video/mp4")) })
             if (compact) {
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     HomeV5Primary(profile, state, onEdit = { profile?.let { onOpen(Overlay.EditProfile(it.id)) } ?: onTab(Tab.PROFILES) }, onPlay = vm::primaryAction)
@@ -174,7 +174,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
                 }
             }
         }
-        if (!compact) HomeV5AccountCard(account, onOpen, Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = 12.dp))
+        if (!compact) HomeV5AccountCard(vm, account, onOpen, Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = 12.dp))
         HomeV5Nav(onTab, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
         if (showEmotes) EmoteWheel(
             repeat = false,
@@ -191,13 +191,13 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
     }
 }
 
-@Composable private fun HomeV5Header(account: pro.cslauncher.core.account.Account?, onOpen: (Overlay) -> Unit, onTab: (Tab) -> Unit, compact: Boolean, onBackground: () -> Unit) {
+@Composable private fun HomeV5Header(vm: LauncherViewModel, account: pro.cslauncher.core.account.Account?, onOpen: (Overlay) -> Unit, onTab: (Tab) -> Unit, compact: Boolean, onBackground: () -> Unit) {
     if (compact) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(R.drawable.zero_logo), "ZERO Launcher X", Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)))
                 Spacer(Modifier.width(8.dp)); Column(Modifier.weight(1f)) { Text("ZERO LAUNCHER X", color = ZeroInk, fontSize = 15.sp, fontWeight = FontWeight.Black); Text("V5 · Java Edition", color = ZeroInk.copy(.66f), fontSize = 9.sp) }
-                GlassIconButton("plus", "New instance", { onTab(Tab.PROFILES) }, size = 40.dp); Spacer(Modifier.width(6.dp)); GlassIconButton("user", "Accounts", { onOpen(Overlay.Accounts) }, size = 40.dp)
+                GlassIconButton("plus", "New instance", { onTab(Tab.PROFILES) }, size = 40.dp); Spacer(Modifier.width(6.dp)); Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(.12f)).border(1.dp, ZeroLine, CircleShape).clickable { onOpen(Overlay.Accounts) }, contentAlignment = Alignment.Center) { AccountFace(vm, account, 30.dp) }
             }
             Row(Modifier.fillMaxWidth().height(42.dp).zeroSurface().clickable { onTab(Tab.BROWSE) }, verticalAlignment = Alignment.CenterVertically) { AppIcon("search", size = 17.dp, tint = ZeroInk.copy(.72f)); Spacer(Modifier.width(7.dp)); Text("Search mods, packs, servers...", color = ZeroInk.copy(.68f), fontSize = 11.sp, maxLines = 1); Spacer(Modifier.weight(1f)); GlassIconButton("download", "Choose background", onBackground, size = 34.dp) }
         }
@@ -238,7 +238,7 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
             }
         }
         Row(Modifier.fillMaxWidth().height(52.dp).glass(RoundedCornerShape(18.dp), strong = true).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
-            HomeV5Option("circle", "Select Setup") { onTab(Tab.PROFILES) }
+            HomeV5Option("check", "Select Setup") { onTab(Tab.PROFILES) }
             Box(Modifier.width(1.dp).height(22.dp).background(ZeroLine))
             HomeV5Option("image", "Wallpaper", onWallpaper)
             Box(Modifier.width(1.dp).height(22.dp).background(ZeroLine))
@@ -277,9 +277,9 @@ fun ReferenceHomeScreen(vm: LauncherViewModel, onOpen: (Overlay) -> Unit, onTab:
     }
 }
 
-@Composable private fun HomeV5AccountCard(account: pro.cslauncher.core.account.Account?, onOpen: (Overlay) -> Unit, modifier: Modifier) {
+@Composable private fun HomeV5AccountCard(vm: LauncherViewModel, account: pro.cslauncher.core.account.Account?, onOpen: (Overlay) -> Unit, modifier: Modifier) {
     Row(modifier.widthIn(min = 160.dp, max = 230.dp).zeroSurface().clickable { onOpen(Overlay.Accounts) }.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(.12f)), contentAlignment = Alignment.Center) { AppIcon("user", size = 21.dp, tint = ZeroInk) }; Spacer(Modifier.width(8.dp)); Column { Text(account?.username ?: "Add account", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(if (account == null) "Sign in to play" else account.type.name.lowercase(), color = ZeroInk.copy(.68f), fontSize = 9.sp) }
+        Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(.12f)), contentAlignment = Alignment.Center) { AccountFace(vm, account, 30.dp) }; Spacer(Modifier.width(8.dp)); Column { Text(account?.username ?: "Login", color = ZeroInk, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); Text(if (account == null) "Microsoft" else if (account.type == AccountType.OFFLINE) "Offline" else "Microsoft", color = ZeroInk.copy(.68f), fontSize = 9.sp) }
     }
 }
 
